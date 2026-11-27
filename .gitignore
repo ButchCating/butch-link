@@ -1,0 +1,19 @@
+# Build outputs
+dist/
+dist-v2/
+dist-v3/
+release/
+*.exe
+*.app/
+butch-link
+
+# User backups & secrets
+*.butch
+*.pem
+*_ed25519*
+config.json
+
+# OS files
+.DS_Store
+Thumbs.db
+*.log

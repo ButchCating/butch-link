@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Butch Link — 纯标准 SSH 多节点轻量级规则路由工具</title>
+<meta name="description" content="用最基础的标准 SSH 协议，为 Antigravity、Claude、ChatGPT、Codex 等 AI 开发工具与多云开发提供稳定、零服务端安装的跨平台专属链路。" />
+<link rel="icon" type="image/png" href="logo.png" />
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --surface-2: #f3f3f6;
+    --border: rgba(0, 0, 0, 0.08);
+    --border-strong: rgba(0, 0, 0, 0.14);
+    --text: #0f1115;
+    --text-2: #525866;
+    --muted: #8a909e;
+    --btn-bg: #111215;
+    --btn-text: #ffffff;
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.12);
+    --green-text: #059669;
+    --blue-soft: rgba(59, 130, 246, 0.11);
+    --blue-text: #2563eb;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --amber-text: #b45309;
+    --logo-filter: none;
+    --shadow: 0 20px 60px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--border);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #09090b;
+      --surface: #121216;
+      --surface-2: #19191f;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f6;
+      --text-2: #a0a0ab;
+      --muted: #6c6c78;
+      --btn-bg: #f4f4f6;
+      --btn-text: #09090b;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --green-text: #34d399;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --blue-text: #60a5fa;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --amber-text: #fbbf24;
+      --logo-filter: invert(1);
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #09090b;
+    --surface: #121216;
+    --surface-2: #19191f;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f4f4f6;
+    --text-2: #a0a0ab;
+    --muted: #6c6c78;
+    --btn-bg: #f4f4f6;
+    --btn-text: #09090b;
+    --green-soft: rgba(16, 185, 129, 0.15);
+    --green-text: #34d399;
+    --blue-soft: rgba(59, 130, 246, 0.16);
+    --blue-text: #60a5fa;
+    --amber-soft: rgba(245, 158, 11, 0.16);
+    --amber-text: #fbbf24;
+    --logo-filter: invert(1);
+    --shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+  }
+  a { color: inherit; text-decoration: none; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .container { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
+  .brand img { width: 28px; height: 28px; object-fit: contain; filter: var(--logo-filter); }
+  .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13px; color: var(--text-2); }
+  .nav-links a:hover { color: var(--text); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  @media (max-width: 680px) { .nav-links { display: none; } }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 9px 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .15s ease;
+  }
+  .btn-primary { background: var(--btn-bg); color: var(--btn-text); }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-ghost { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
+  .btn-ghost:hover { background: var(--surface-2); }
+  .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+  /* Hero */
+  .hero { padding: 76px 0 48px; text-align: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); color: var(--text-2);
+    margin-bottom: 22px;
+  }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  h1 {
+    font-size: clamp(32px, 5vw, 52px); font-weight: 700; letter-spacing: -0.035em;
+    line-height: 1.14; max-width: 780px; margin: 0 auto 18px;
+  }
+  .hero-desc {
+    font-size: clamp(15px, 2vw, 18px); color: var(--text-2);
+    max-width: 640px; margin: 0 auto 30px; line-height: 1.65;
+  }
+  .hero-cta { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+  /* Stats strip */
+  .strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    max-width: 760px; margin: 38px auto 0;
+  }
+  @media (max-width: 640px) { .strip { grid-template-columns: repeat(2, 1fr); } }
+  .strip-item {
+    background: var(--surface); border-radius: 12px; padding: 14px 12px;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .strip-val { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .strip-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* App Window Preview Mockup */
+  .preview-wrap { margin: 52px auto 0; max-width: 840px; text-align: left; }
+  .mock-win {
+    background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow);
+  }
+  .mock-bar {
+    height: 36px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface-2); border-bottom: 1px solid var(--border);
+  }
+  .lights { display: flex; gap: 7px; }
+  .lights span { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+  .mock-body { display: grid; grid-template-columns: 176px 1fr; min-height: 320px; }
+  @media (max-width: 640px) { .mock-body { grid-template-columns: 1fr; } .mock-side { display: none; } }
+  .mock-side {
+    background: var(--surface-2); border-right: 1px solid var(--border);
+    padding: 16px 12px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .mock-nav-item { padding: 7px 10px; border-radius: 7px; font-size: 12.5px; color: var(--text-2); margin-bottom: 2px; }
+  .mock-nav-item.active { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  .mock-main { padding: 20px 24px; }
+  .mock-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; display: inline-block; }
+  .pill-green { background: var(--green-soft); color: var(--green-text); }
+  .pill-blue { background: var(--blue-soft); color: var(--blue-text); }
+  .pill-amber { background: var(--amber-soft); color: var(--amber-text); }
+
+  /* Sections */
+  section.sec { padding: 68px 0; border-top: 1px solid var(--border); }
+  .sec-hd { text-align: center; max-width: 600px; margin: 0 auto 40px; }
+  .sec-hd h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 10px; }
+  .sec-hd p { font-size: 14.5px; color: var(--text-2); }
+
+  .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 820px) { .bento { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .bento { grid-template-columns: 1fr; } }
+  .feat {
+    background: var(--surface); border-radius: 14px; padding: 22px;
+    box-shadow: inset 0 0 0 1px var(--border); transition: transform .15s;
+  }
+  .feat:hover { transform: translateY(-2px); }
+  .feat-ic {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--surface-2);
+    display: grid; place-items: center; margin-bottom: 14px; color: var(--text);
+  }
+  .feat h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.01em; }
+  .feat p { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+
+  /* Architecture & Steps */
+  .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 720px) { .steps-grid { grid-template-columns: 1fr; } }
+  .step-card {
+    background: var(--surface); border-radius: 14px; padding: 22px;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .step-num {
+    font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px;
+  }
+
+  .arch-box {
+    background: var(--surface); border-radius: 14px; padding: 24px;
+    box-shadow: inset 0 0 0 1px var(--border); overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.8;
+    color: var(--text-2); max-width: 760px; margin: 0 auto;
+  }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 36px 0 48px;
+    font-size: 12.5px; color: var(--muted); text-align: center;
+  }
+  footer p { max-width: 680px; margin: 6px auto 0; line-height: 1.6; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="container nav-inner">
+    <a class="brand" href="#">
+      <img src="logo.png" alt="Butch Link" />
+      <span>Butch Link</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">核心特性</a>
+      <a href="#architecture">工作原理</a>
+      <a href="#quickstart">快速开始</a>
+    </div>
+    <div class="nav-right">
+      <button class="btn btn-ghost btn-sm" onclick="toggleTheme()" id="themeBtn">主题</button>
+      <a class="btn btn-primary btn-sm" id="repoNavLink" href="https://github.com/ButchCating/butch-link/releases" target="_blank" rel="noopener">立即下载</a>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <section class="hero">
+    <div class="eyebrow">
+      <span class="dot-live"></span>
+      <span>标准 OpenSSH 协议 · 服务端零安装 · macOS & Windows</span>
+    </div>
+    <h1>用最基础的 SSH 协议，<br/>构建你的专属稳定链路</h1>
+    <p class="hero-desc">
+      无需在云主机上部署任何代理服务端，借助自有服务器自带的 <code>sshd</code>，即可为 <strong>Antigravity、Claude、ChatGPT、Codex</strong> 等 AI 编程与效率工具提供轻量、稳定的本地专属链路。
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" id="downloadBtn" href="https://github.com/ButchCating/butch-link/releases" target="_blank" rel="noopener">下载 Butch Link (v1.2)</a>
+      <a class="btn btn-ghost" id="githubBtn" href="https://github.com/ButchCating/butch-link" target="_blank" rel="noopener">GitHub 仓库</a>
+    </div>
+
+    <div class="strip">
+      <div class="strip-item"><div class="strip-val mono">~7 MB</div><div class="strip-lbl">单文件零依赖</div></div>
+      <div class="strip-item"><div class="strip-val">零安装</div><div class="strip-lbl">服务端仅用 sshd</div></div>
+      <div class="strip-item"><div class="strip-val">AES-256</div><div class="strip-lbl">加密导出迁移</div></div>
+      <div class="strip-item"><div class="strip-val">双模式</div><div class="strip-lbl">系统代理 / 应用注入</div></div>
+    </div>
+
+    <!-- Interactive-look App Window Mockup -->
+    <div class="preview-wrap">
+      <div class="mock-win">
+        <div class="mock-bar">
+          <div class="lights"><span></span><span></span><span></span></div>
+          <div style="font-size:11.5px;color:var(--muted);font-weight:500;">Butch Link</div>
+          <div style="width:42px;"></div>
+        </div>
+        <div class="mock-body">
+          <div class="mock-side">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;padding:0 6px 14px;font-weight:600;font-size:13px;">
+                <img src="logo.png" style="width:22px;height:22px;filter:var(--logo-filter);" alt="" />
+                Butch Link
+              </div>
+              <div class="mock-nav-item active">概览</div>
+              <div class="mock-nav-item">规则</div>
+              <div class="mock-nav-item">节点</div>
+              <div class="mock-nav-item">日志</div>
+            </div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:9px 10px;font-size:11.5px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;">
+                <span style="display:flex;align-items:center;gap:6px;"><span class="dot-live"></span>已连接</span>
+                <span class="mono" style="color:var(--green-text);">64 ms</span>
+              </div>
+              <div style="color:var(--muted);font-size:11px;margin-top:3px;">Google AI / Antigravity</div>
+            </div>
+          </div>
+          <div class="mock-main">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <div>
+                <div style="font-size:16px;font-weight:600;">概览</div>
+                <div style="font-size:11.5px;color:var(--muted);">纯标准 SSH 链路 · 关闭窗口后在状态栏后台常驻</div>
+              </div>
+              <span class="pill pill-green">智能规则</span>
+            </div>
+            <div class="mock-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:600;font-size:13.5px;">首尔节点 <span class="mono" style="color:var(--muted);font-weight:400;">(203.0.*.* · 64ms)</span></div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">HTTP 127.0.0.1:10809 · SOCKS5 127.0.0.1:10808</div>
+              </div>
+              <span class="pill pill-green">SSH-2.0 已建立</span>
+            </div>
+            <div class="mock-card" style="font-size:12px;">
+              <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);">
+                <span class="mono">generativelanguage.googleapis.com</span>
+                <span class="pill pill-green">默认节点</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);">
+                <span class="mono">api.openai.com</span>
+                <span class="pill pill-amber">指定 → 美西节点</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0;">
+                <span class="mono">mirrors.aliyun.com</span>
+                <span class="pill pill-blue">本机直连</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="sec">
+    <div class="sec-hd">
+      <h2>克制的设计，完整的工程细节</h2>
+      <p>删繁就简，只保留开发者每天真正高频使用的核心能力。</p>
+    </div>
+    <div class="bento">
+      <div class="feat">
+        <div class="feat-ic">01</div>
+        <h3>服务端零改动</h3>
+        <p>100% 基于标准 OpenSSH（RFC 4254）协议，不安装任何代理服务端、不多开公网端口，符合云厂商常规运维规范。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ic">02</div>
+        <h3>多节点与实时测延迟</h3>
+        <p>自由添加、编辑、删除并一键切换多台 SSH 服务器，实时检测当前网络到各节点的延迟，界面自动对 IP 后两段脱敏。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ic">03</div>
+        <h3>泛解析与指定节点路由</h3>
+        <p>支持 <code>*.openai.com</code>、<code>*.google.*</code> 等泛解析，按列表从上到下优先匹配，可将特定域名绑定至指定服务器。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ic">04</div>
+        <h3>系统代理 / 应用注入互斥</h3>
+        <p>首次启动二选一：支持一键接管系统代理（断开自动还原），也支持扫描本机应用、同时为多个指定应用独立注入代理。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ic">05</div>
+        <h3>统一密钥 & 加密迁移</h3>
+        <p>全局复用一对 <code>butch-link</code> Ed25519 密钥；支持 AES-256-GCM + scrypt 密码加密导出/导入全部节点与规则。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ic">06</div>
+        <h3>原生托盘与秒级重连</h3>
+        <p>关闭窗口自动收进顶部状态栏/系统托盘；休眠唤醒与切网秒级自动重连；内置本地 API 防跨站保护与一键清理缓存。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture" class="sec">
+    <div class="sec-hd">
+      <h2>清晰透明的本地路由架构</h2>
+      <p>所有规则引擎与代理监听仅运行在你本机的 127.0.0.1 回环地址，对外零暴露。</p>
+    </div>
+    <pre class="arch-box">[ 本机应用 / 系统代理 ]
+          │  (仅监听本机 127.0.0.1:10809 HTTP / 10808 SOCKS5)
+          ▼
+   ┌──────────────┐
+   │  Butch Link  │  ← 本地规则引擎（泛解析 / 按序匹配 / 指定节点）
+   └──────┬───────┘
+          ├── 命中直连规则 ──▶ 本机直连（不消耗服务器流量）
+          ├── 命中默认规则 ──▶ 标准 SSH-2.0 ──▶ [ 默认节点 sshd:22 ]
+          └── 命中指定规则 ──▶ 标准 SSH-2.0 ──▶ [ 指定节点 sshd:22 ]</pre>
+  </section>
+
+  <section id="quickstart" class="sec">
+    <div class="sec-hd">
+      <h2>三步开始使用</h2>
+      <p>无需手写配置文件，1 分钟完成部署。</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num mono">STEP 01</div>
+        <h3 style="margin-bottom:6px;">下载对应平台程序</h3>
+        <p style="font-size:13px;color:var(--text-2);">在 GitHub Releases 下载 macOS（<code>Butch Link.app</code>）或 Windows（<code>ButchLink.exe</code>），双击打开即可运行。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num mono">STEP 02</div>
+        <h3 style="margin-bottom:6px;">添加自有 SSH 服务器</h3>
+        <p style="font-size:13px;color:var(--text-2);">在「节点」页点击添加，支持密码一键写入统一公钥、复制命令手动部署，或直接添加已部署服务器。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num mono">STEP 03</div>
+        <h3 style="margin-bottom:6px;">选择模式并连接</h3>
+        <p style="font-size:13px;color:var(--text-2);">选择「系统代理」或「应用注入」，点击连接链路即可按规则稳定访问你的开发服务与 AI 工具。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <strong>Butch Link</strong> · Open Source Standard SSH Routing Utility
+    <p>免责声明：本项目基于标准 OpenSSH 协议构建，仅用于合法的服务器运维、远程开发与个人开发接口调试，不提供任何服务器节点。请使用者严格遵守所在国家/地区的法律法规以及所使用云服务商的服务条款。</p>
+  </div>
+</footer>
+
+<script>
+const modes = ['auto', 'light', 'dark'];
+let idx = 0;
+function toggleTheme() {
+  idx = (idx + 1) % modes.length;
+  const m = modes[idx];
+  if (m === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', m);
+  document.getElementById('themeBtn').innerText = { auto: '主题: 自动', light: '主题: 浅色', dark: '主题: 深色' }[m];
+}
+</script>
+</body>
+</html>

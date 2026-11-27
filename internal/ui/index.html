@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Butch Link</title>
+<link rel="icon" type="image/png" href="/logo.png?v=5" />
+<style>
+  :root {
+    --sidebar-bg: #f3f3f6;
+    --canvas-bg: #fafafa;
+    --card-bg: #ffffff;
+    --input-bg: #f4f4f6;
+    --hover-bg: rgba(0, 0, 0, 0.045);
+    --active-nav-bg: rgba(0, 0, 0, 0.075);
+    --border: rgba(0, 0, 0, 0.08);
+    --border-strong: rgba(0, 0, 0, 0.14);
+    --text: #111215;
+    --text-2: #525866;
+    --muted: #8a909e;
+    --btn-bg: #141518;
+    --btn-text: #ffffff;
+    --btn-ghost-bg: #ffffff;
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.12);
+    --green-text: #059669;
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.13);
+    --amber-text: #b45309;
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.10);
+    --red-text: #dc2626;
+    --blue-soft: rgba(59, 130, 246, 0.11);
+    --blue-text: #2563eb;
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.03), 0 0 0 1px var(--border);
+    --shadow-modal: 0 20px 50px rgba(0,0,0,0.18), 0 0 0 1px var(--border);
+    --code-bg: #f2f3f6;
+    --logo-filter: invert(1);
+    --seg-bg: #ececef;
+    --seg-active: #ffffff;
+    --seg-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --sidebar-bg: #111114;
+      --canvas-bg: #0a0a0c;
+      --card-bg: #141418;
+      --input-bg: #1b1b20;
+      --hover-bg: rgba(255, 255, 255, 0.05);
+      --active-nav-bg: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #f4f4f6;
+      --text-2: #a0a0ab;
+      --muted: #6c6c78;
+      --btn-bg: #f4f4f6;
+      --btn-text: #0b0b0d;
+      --btn-ghost-bg: rgba(255, 255, 255, 0.05);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --green-text: #34d399;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --amber-text: #fbbf24;
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --red-text: #f87171;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --blue-text: #60a5fa;
+      --shadow-card: 0 0 0 1px var(--border);
+      --shadow-modal: 0 24px 60px rgba(0,0,0,0.65), 0 0 0 1px var(--border-strong);
+      --code-bg: #0d0d10;
+      --logo-filter: none;
+      --seg-bg: #1b1b20;
+      --seg-active: #27272e;
+      --seg-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --sidebar-bg: #111114;
+    --canvas-bg: #0a0a0c;
+    --card-bg: #141418;
+    --input-bg: #1b1b20;
+    --hover-bg: rgba(255, 255, 255, 0.05);
+    --active-nav-bg: rgba(255, 255, 255, 0.09);
+    --border: rgba(255, 255, 255, 0.075);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text: #f4f4f6;
+    --text-2: #a0a0ab;
+    --muted: #6c6c78;
+    --btn-bg: #f4f4f6;
+    --btn-text: #0b0b0d;
+    --btn-ghost-bg: rgba(255, 255, 255, 0.05);
+    --green-soft: rgba(16, 185, 129, 0.15);
+    --green-text: #34d399;
+    --amber-soft: rgba(245, 158, 11, 0.16);
+    --amber-text: #fbbf24;
+    --red-soft: rgba(239, 68, 68, 0.15);
+    --red-text: #f87171;
+    --blue-soft: rgba(59, 130, 246, 0.16);
+    --blue-text: #60a5fa;
+    --shadow-card: 0 0 0 1px var(--border);
+    --shadow-modal: 0 24px 60px rgba(0,0,0,0.65), 0 0 0 1px var(--border-strong);
+    --code-bg: #0d0d10;
+    --logo-filter: none;
+    --seg-bg: #1b1b20;
+    --seg-active: #27272e;
+    --seg-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--canvas-bg); color: var(--text); font-size: 13px; line-height: 1.45;
+  }
+
+  .shell { display: flex; height: 100vh; width: 100vw; }
+
+  /* Left macOS Sidebar */
+  .sidebar {
+    width: 184px; flex-shrink: 0; background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 18px 12px 14px; user-select: none;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 16px; }
+  .brand img { width: 26px; height: 26px; object-fit: contain; filter: var(--logo-filter); }
+  .brand-name { font-size: 14px; font-weight: 600; letter-spacing: -0.02em; }
+  .brand-ver { font-size: 10px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    color: var(--text-2); font-size: 13px; font-weight: 500; transition: background .12s, color .12s;
+  }
+  .nav-item:hover { background: var(--hover-bg); color: var(--text); }
+  .nav-item.active { background: var(--active-nav-bg); color: var(--text); font-weight: 600; }
+  .nav-left { display: flex; align-items: center; gap: 9px; }
+  .nav-item svg { width: 15px; height: 15px; stroke-width: 1.8; opacity: 0.82; }
+  .nav-item.active svg { opacity: 1; }
+  .nav-count {
+    font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;
+    background: var(--hover-bg); padding: 1px 6px; border-radius: 999px;
+  }
+
+  .sidebar-foot { display: flex; flex-direction: column; gap: 8px; }
+  .status-box {
+    background: var(--card-bg); border-radius: 10px; padding: 10px 11px;
+    box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 4px;
+  }
+  .status-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500; }
+  .status-left { display: flex; align-items: center; gap: 7px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .dot.connected { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  .dot.connecting, .dot.reconnecting { background: var(--amber); animation: pulse 1.1s infinite; }
+  .dot.error { background: var(--red); }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .status-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .foot-actions { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+  .icon-btn {
+    background: transparent; border: none; color: var(--muted); cursor: pointer;
+    padding: 6px 8px; border-radius: 7px; display: inline-flex; align-items: center; gap: 5px; font-size: 11px;
+    transition: background .12s, color .12s;
+  }
+  .icon-btn:hover { background: var(--hover-bg); color: var(--text); }
+  .icon-btn svg { width: 14px; height: 14px; }
+
+  /* Right Main Canvas */
+  .main { flex: 1; overflow-y: auto; padding: 22px 26px 32px; }
+  .pane { display: none; max-width: 660px; margin: 0 auto; }
+  .pane.active { display: block; }
+
+  .page-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; }
+  .page-title { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .page-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .card {
+    background: var(--card-bg); border-radius: 12px; padding: 16px;
+    margin-bottom: 12px; box-shadow: var(--shadow-card);
+  }
+  .card-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--text); gap: 8px; flex-wrap: wrap;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sub { font-size: 11px; color: var(--muted); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+  /* Tactile Monochrome Buttons */
+  button {
+    border: none; border-radius: 8px; padding: 7px 13px; font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all .14s ease; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background: var(--btn-bg); color: var(--btn-text); font-weight: 600; }
+  .btn-primary:hover:not(:disabled) { opacity: 0.88; }
+  .btn-lg { padding: 9px 18px; font-size: 13px; border-radius: 9px; }
+  .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 7px; }
+  .btn-ghost { background: var(--btn-ghost-bg); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+  .btn-ghost:hover:not(:disabled) { background: var(--hover-bg); }
+  .btn-danger { background: var(--red-soft); color: var(--red-text); }
+  .btn-danger:hover:not(:disabled) { filter: brightness(0.95); }
+
+  /* Inputs */
+  input, select, textarea {
+    background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 12px; outline: none; font-family: inherit;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--border-strong); }
+  textarea { min-height: 74px; resize: vertical; font-family: ui-monospace, Menlo, monospace; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-size: 11px; color: var(--text-2); font-weight: 500; }
+
+  /* macOS Segmented Control */
+  .seg-inline {
+    display: inline-flex; background: var(--seg-bg); border-radius: 8px; padding: 2px; gap: 2px;
+  }
+  .seg-opt {
+    padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 500;
+    cursor: pointer; color: var(--text-2); transition: all .15s;
+  }
+  .seg-opt.active { background: var(--seg-active); color: var(--text); box-shadow: var(--seg-shadow); font-weight: 600; }
+
+  /* Hero Control */
+  .hero-top { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .hero-select { flex: 1; font-size: 13px; font-weight: 500; padding: 8px 10px; }
+  .controls-grid { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 13px 0; border-bottom: 1px solid var(--border); }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 12px; color: var(--muted); }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 13px; }
+  .metric { display: flex; flex-direction: column; gap: 2px; }
+  .metric-k { font-size: 11px; color: var(--muted); }
+  .metric-v { font-size: 12px; font-weight: 600; color: var(--text); }
+  .copy { cursor: pointer; text-decoration: underline dotted var(--border-strong); }
+
+  /* Badges & Latency */
+  .pill { font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+  .pill-green { background: var(--green-soft); color: var(--green-text); }
+  .pill-blue { background: var(--blue-soft); color: var(--blue-text); }
+  .pill-amber { background: var(--amber-soft); color: var(--amber-text); }
+  .pill-red { background: var(--red-soft); color: var(--red-text); }
+  .pill-muted { background: var(--hover-bg); color: var(--muted); }
+
+  /* Preset & List Rows */
+  .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .preset-card {
+    background: var(--input-bg); border-radius: 10px; padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    cursor: pointer; border: 1px solid transparent; transition: all .14s;
+  }
+  .preset-card:hover { border-color: var(--border-strong); }
+  .preset-card.on { background: var(--card-bg); border-color: var(--green); box-shadow: 0 0 0 1px var(--green-soft); }
+  .switch { position: relative; width: 32px; height: 18px; flex-shrink: 0; background: var(--border-strong); border-radius: 999px; transition: background .18s; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: transform .18s; }
+  .preset-card.on .switch { background: var(--green); }
+  .preset-card.on .switch::after { transform: translateX(14px); }
+
+  .rule-form { display: grid; grid-template-columns: 110px 1fr 135px auto; gap: 6px; margin-bottom: 10px; }
+  .list-stack { display: flex; flex-direction: column; }
+  .list-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 2px; border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .item-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+
+  .ep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .ep { background: var(--input-bg); border-radius: 9px; padding: 9px 10px; font-size: 12px; }
+
+  details { background: var(--card-bg); border-radius: 12px; padding: 13px 16px; box-shadow: var(--shadow-card); }
+  summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text-2); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary { color: var(--text); margin-bottom: 12px; }
+
+  .code-box {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 10px; font-family: ui-monospace, Menlo, monospace; font-size: 11px;
+    line-height: 1.5; word-break: break-all; color: var(--text-2);
+  }
+  .err-box {
+    margin-top: 10px; padding: 8px 11px; border-radius: 8px; display: none;
+    background: var(--red-soft); color: var(--red-text); font-size: 12px;
+  }
+  .steps {
+    margin-top: 10px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; line-height: 1.6; display: none;
+  }
+  .logs {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px; max-height: 220px; overflow-y: auto;
+    font-family: ui-monospace, Menlo, monospace; font-size: 11px; line-height: 1.6;
+  }
+  .log-info { color: var(--blue-text); } .log-success { color: var(--green-text); } .log-warn { color: var(--amber-text); } .log-error { color: var(--red-text); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11px; font-family: ui-monospace, Menlo, monospace; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; }
+
+  /* Frosted Modal Sheet */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 500px; background: var(--card-bg); border-radius: 14px;
+    padding: 18px; box-shadow: var(--shadow-modal); max-height: 88vh; overflow-y: auto;
+  }
+  .modal-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 15px; font-weight: 600; }
+  .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+  .choice-card {
+    background: var(--input-bg); border: 1px solid var(--border); border-radius: 11px;
+    padding: 14px; cursor: pointer; transition: all .14s;
+  }
+  .choice-card:hover { border-color: var(--text); }
+  .choice-card.rec { border-color: var(--green); }
+  .choice-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .choice-desc { font-size: 11.5px; color: var(--text-2); line-height: 1.5; }
+
+  .sub-pane { display: none; } .sub-pane.active { display: block; }
+
+  .toast {
+    position: fixed; bottom: 16px; right: 16px; background: var(--btn-bg); color: var(--btn-text);
+    padding: 8px 14px; border-radius: 9px; font-size: 12px; font-weight: 500;
+    opacity: 0; transform: translateY(8px); transition: all .18s; pointer-events: none; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <img src="/logo.png?v=5" alt="Butch Link" />
+        <div>
+          <div class="brand-name">Butch Link</div>
+          <div class="brand-ver">SSH Router</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-item active" id="nav-home" onclick="switchTab('home', this)">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/></svg>
+            概览
+          </span>
+        </div>
+        <div class="nav-item" id="nav-rules" onclick="switchTab('rules', this)">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6h5a3.5 3.5 0 0 1 0 7h-3a3.5 3.5 0 0 0 0 7h5"/></svg>
+            规则
+          </span>
+          <span class="nav-count" id="navRuleCount">0</span>
+        </div>
+        <div class="nav-item" id="nav-servers" onclick="switchTab('servers', this)">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="7" cy="7" r="0.8" fill="currentColor"/><circle cx="7" cy="17" r="0.8" fill="currentColor"/></svg>
+            节点
+          </span>
+          <span class="nav-count" id="navSrvCount">0</span>
+        </div>
+        <div class="nav-item" id="nav-logs" onclick="switchTab('logs', this)">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            日志
+          </span>
+        </div>
+      </nav>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="status-box">
+        <div class="status-row">
+          <span class="status-left"><span id="dot" class="dot"></span><span id="statusText">未连接</span></span>
+          <span id="sideLat" class="mono sub">--</span>
+        </div>
+        <div class="status-sub" id="sideRule">等待连接</div>
+      </div>
+      <div class="foot-actions">
+        <button class="icon-btn" onclick="cycleTheme()" title="切换浅色/深色主题">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <span id="themeLabel">自动</span>
+        </button>
+        <button class="icon-btn" onclick="quitApp()" title="断开并退出">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          退出
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Pane 1: Home -->
+    <section id="pane-home" class="pane active">
+      <div class="page-hd">
+        <div>
+          <div class="page-title">概览</div>
+          <div class="page-sub">纯标准 SSH 链路 · 关闭窗口后在状态栏后台常驻</div>
+        </div>
+        <button id="btnCheck" class="btn-ghost btn-sm" onclick="runCheck()">放通测速</button>
+      </div>
+
+      <div class="card">
+        <div class="hero-top">
+          <select id="homeNodeSelect" class="hero-select" onchange="selectServer(this.value)"></select>
+          <button id="btnToggle" class="btn-primary btn-lg" onclick="toggleConnect()">连接链路</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl-group">
+            <span class="ctrl-label">工作方式</span>
+            <div class="seg-inline">
+              <div id="pmSys" class="seg-opt" onclick="chooseProxyMode(true)">系统代理</div>
+              <div id="pmApp" class="seg-opt" onclick="chooseProxyMode(false)">应用注入</div>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label">分流模式</span>
+            <div class="seg-inline">
+              <div id="rmRule" class="seg-opt" onclick="setRoutingMode('rule')">智能规则</div>
+              <div id="rmGlobal" class="seg-opt" onclick="setRoutingMode('global')">全局</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="errBox" class="err-box"></div>
+
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-k">HTTP 代理 (点击复制)</span>
+            <span class="metric-v mono copy" id="httpAddr" onclick="copyText('http://' + this.innerText)">127.0.0.1:10809</span>
+          </div>
+          <div class="metric">
+            <span class="metric-k">SOCKS5 代理</span>
+            <span class="metric-v mono copy" id="socksAddr" onclick="copyText('socks5://' + this.innerText)">127.0.0.1:10808</span>
+          </div>
+          <div class="metric">
+            <span class="metric-k">最近命中规则</span>
+            <span class="metric-v" id="lastRuleStat">--</span>
+          </div>
+        </div>
+
+        <div id="epGrid" class="ep-grid" style="display:none;"></div>
+      </div>
+
+      <!-- Conditional App Injection Card -->
+      <div class="card" id="appInjectCard" style="display:none;">
+        <div class="card-hd">
+          <span>指定应用独立注入（不改系统代理，零冲突）</span>
+          <button class="btn-primary btn-sm" id="btnLaunchAll" onclick="launchAllTargetApps()" disabled>一键注入全部</button>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <select id="scanAppSelect" onchange="pickScannedApp(this)" style="flex:1;">
+            <option value="">从本机已安装应用中快速选择...</option>
+          </select>
+          <button class="btn-ghost btn-sm" onclick="loadScannedApps()">刷新</button>
+        </div>
+        <div class="rule-form" style="grid-template-columns: 120px 1fr auto;">
+          <input id="appName" placeholder="应用名称" />
+          <input id="appPath" placeholder="或输入路径，如 /Applications/Antigravity.app" onkeydown="if(event.key==='Enter')addTargetApp()" />
+          <button class="btn-primary" onclick="addTargetApp()">添加</button>
+        </div>
+        <div class="list-stack" id="targetAppsList"></div>
+      </div>
+    </section>
+
+    <!-- Pane 2: Rules -->
+    <section id="pane-rules" class="pane">
+      <div class="page-hd">
+        <div>
+          <div class="page-title">分流规则</div>
+          <div class="page-sub">按列表从上到下优先匹配 · 支持 *.example.com 泛解析与指定节点</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>常用服务一键开关</span></div>
+        <div class="preset-grid" id="presetGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>自定义规则</span></div>
+        <div class="rule-form">
+          <input id="newRuleName" placeholder="规则名称 *" />
+          <input id="newDomain" placeholder="域名/泛解析，如 *.openai.com" onkeydown="if(event.key==='Enter')addCustomRule()" />
+          <select id="newRuleTarget"></select>
+          <button class="btn-primary" onclick="addCustomRule()">添加</button>
+        </div>
+        <div class="list-stack" id="customList"></div>
+      </div>
+    </section>
+
+    <!-- Pane 3: Servers -->
+    <section id="pane-servers" class="pane">
+      <div class="page-hd">
+        <div>
+          <div class="page-title">节点管理</div>
+          <div class="page-sub">统一 Butch 密钥 · 实时延迟 · 加密备份迁移</div>
+        </div>
+        <div class="btns">
+          <button class="btn-ghost btn-sm" onclick="pingAllServers()">测延迟</button>
+          <button class="btn-ghost btn-sm" onclick="openExportModal()">导出</button>
+          <button class="btn-ghost btn-sm" onclick="openImportModal()">导入</button>
+          <button class="btn-primary btn-sm" onclick="openAddServerModal()">+ 添加节点</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="list-stack" id="serverList"></div>
+      </div>
+
+      <details>
+        <summary><span>更多设置 · 统一公钥 / 本地端口 / 清理缓存</span><span class="sub">展开 ▾</span></summary>
+        <div style="margin-bottom:14px;">
+          <div class="row" style="margin-bottom:6px;">
+            <span class="sub">本机统一公钥（标识 <code>butch-link</code>，所有节点共用）</span>
+            <button class="btn-ghost btn-sm" onclick="copyText(butchKeyInfo.public_key)">复制公钥</button>
+          </div>
+          <div class="code-box" id="butchPubKeyBox">读取中...</div>
+        </div>
+        <div class="grid" style="margin-bottom:12px;">
+          <div class="field"><label>本地 HTTP 端口 (127.0.0.1)</label><input id="cfgHttpPort" type="number" /></div>
+          <div class="field"><label>本地 SOCKS5 端口 (127.0.0.1)</label><input id="cfgSocksPort" type="number" /></div>
+        </div>
+        <div class="row">
+          <button class="btn-primary btn-sm" onclick="savePorts()">保存端口设置</button>
+          <button class="btn-danger btn-sm" id="btnCleanCache" onclick="cleanProxyCache()">一键清理系统代理与 DNS 缓存</button>
+        </div>
+        <div id="cleanCacheResult" class="steps"></div>
+      </details>
+    </section>
+
+    <!-- Pane 4: Logs -->
+    <section id="pane-logs" class="pane">
+      <div class="page-hd">
+        <div>
+          <div class="page-title">连接与日志</div>
+          <div class="page-sub">实时查看分流命中记录与 SSH 链路日志</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>最近分流命中（最近 30 条）</span></div>
+        <div style="max-height:200px;overflow-y:auto;">
+          <table>
+            <thead><tr><th>时间</th><th>目标地址</th><th>动作</th><th>命中规则</th></tr></thead>
+            <tbody id="connBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>运行日志</span></div>
+        <div class="logs" id="logsBox"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Onboarding Modal -->
+<div id="modalOnboard" class="modal-mask">
+  <div class="modal">
+    <div class="modal-hd"><span>选择 Butch Link 工作方式</span></div>
+    <div class="sub">之后随时可在概览页一键切换</div>
+    <div class="choice-grid">
+      <div class="choice-card rec" onclick="chooseProxyMode(true, true)">
+        <div class="choice-title">系统代理 <span class="pill pill-green">推荐</span></div>
+        <div class="choice-desc">连接后自动接管系统代理，浏览器和所有应用开箱即用，断开自动还原。</div>
+      </div>
+      <div class="choice-card" onclick="chooseProxyMode(false, true)">
+        <div class="choice-title">应用注入 <span class="pill pill-blue">零冲突</span></div>
+        <div class="choice-desc">不修改系统代理，仅为你指定的多个应用单独注入代理，适合与 Clash 共存。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Server -->
+<div id="modalAddServer" class="modal-mask" onclick="if(event.target===this)closeModal('modalAddServer')">
+  <div class="modal">
+    <div class="modal-hd"><span>添加节点</span><button class="btn-ghost btn-sm" onclick="closeModal('modalAddServer')">关闭</button></div>
+    <div class="grid">
+      <div class="field full"><label>节点名称 *（如：韩国阿里云 / 日本东京）</label><input id="addName" placeholder="必填，输入节点名称" /></div>
+      <div class="field"><label>服务器 IP / 域名 *</label><input id="addHost" placeholder="如 203.0.113.10" /></div>
+      <div class="field"><label>SSH 端口</label><input id="addPort" type="number" value="22" /></div>
+      <div class="field full"><label>SSH 用户名</label><input id="addUser" value="root" /></div>
+    </div>
+    <div class="seg-inline" style="display:flex;margin:12px 0;">
+      <div class="seg-opt active" style="flex:1;text-align:center;" id="seg-auto" onclick="switchAddMode('auto')">一键部署</div>
+      <div class="seg-opt" style="flex:1;text-align:center;" id="seg-manual" onclick="switchAddMode('manual')">手动复制命令</div>
+      <div class="seg-opt" style="flex:1;text-align:center;" id="seg-existing" onclick="switchAddMode('existing')">已部署直加</div>
+    </div>
+    <div id="addPane-auto" class="sub-pane active">
+      <div class="sub" style="margin-bottom:8px;">仅用密码登录一次，自动写入统一 <code>butch-link</code> 公钥（不保存密码）。</div>
+      <div class="field full" style="margin-bottom:10px;"><label>SSH 登录密码</label><input id="addPass" type="password" placeholder="输入密码" /></div>
+      <button id="btnAutoDeploy" class="btn-primary" onclick="submitAutoDeploy()">一键自动部署并添加</button>
+      <div id="deploySteps" class="steps"></div>
+    </div>
+    <div id="addPane-manual" class="sub-pane">
+      <div class="sub" style="margin-bottom:8px;">复制命令到服务器终端执行，完成后点确认添加：</div>
+      <div class="code-box" id="manualCmdBox" style="margin-bottom:10px;">加载中...</div>
+      <div class="btns">
+        <button class="btn-ghost" onclick="copyText(butchKeyInfo.deploy_command)">复制命令</button>
+        <button class="btn-primary" onclick="submitDirectAdd()">我已执行，确认添加</button>
+      </div>
+    </div>
+    <div id="addPane-existing" class="sub-pane">
+      <div class="sub" style="margin-bottom:10px;">该服务器已部署过本机 <code>butch-link</code> 公钥，直接添加即可。</div>
+      <button class="btn-primary" onclick="submitDirectAdd()">直接添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Edit Server -->
+<div id="modalEditServer" class="modal-mask" onclick="if(event.target===this)closeModal('modalEditServer')">
+  <div class="modal">
+    <div class="modal-hd"><span>编辑节点</span><button class="btn-ghost btn-sm" onclick="closeModal('modalEditServer')">关闭</button></div>
+    <input type="hidden" id="editSrvId" />
+    <div class="grid" style="margin-bottom:14px;">
+      <div class="field full"><label>节点名称 *</label><input id="editSrvName" /></div>
+      <div class="field"><label>服务器 IP / 域名 *</label><input id="editSrvHost" /></div>
+      <div class="field"><label>SSH 端口</label><input id="editSrvPort" type="number" value="22" /></div>
+      <div class="field full"><label>SSH 用户名</label><input id="editSrvUser" value="root" /></div>
+    </div>
+    <button class="btn-primary" onclick="submitEditServer()">保存修改</button>
+  </div>
+</div>
+
+<!-- Modal: Edit Rule -->
+<div id="modalEditRule" class="modal-mask" onclick="if(event.target===this)closeModal('modalEditRule')">
+  <div class="modal">
+    <div class="modal-hd"><span>编辑规则</span><button class="btn-ghost btn-sm" onclick="closeModal('modalEditRule')">关闭</button></div>
+    <input type="hidden" id="editRuleIdx" />
+    <div class="grid" style="margin-bottom:14px;">
+      <div class="field full"><label>规则名称 *</label><input id="editRuleName" /></div>
+      <div class="field full"><label>域名 / 泛解析 (*) *</label><input id="editRulePattern" /></div>
+      <div class="field full"><label>动作 / 目标节点</label><select id="editRuleTarget"></select></div>
+    </div>
+    <button class="btn-primary" onclick="submitEditRule()">保存规则</button>
+  </div>
+</div>
+
+<!-- Modal: Export -->
+<div id="modalExport" class="modal-mask" onclick="if(event.target===this)closeModal('modalExport')">
+  <div class="modal">
+    <div class="modal-hd"><span>加密导出配置</span><button class="btn-ghost btn-sm" onclick="closeModal('modalExport')">关闭</button></div>
+    <div class="sub" style="margin-bottom:10px;">AES-256-GCM 加密打包全部节点、统一 Butch 密钥和规则。</div>
+    <div class="field full" style="margin-bottom:10px;"><label>设置加密密码（至少 4 位）</label><input id="expPass" type="password" placeholder="输入密码" /></div>
+    <div class="btns" style="margin-bottom:10px;">
+      <button class="btn-primary" onclick="doExport(true)">下载文件 (.butch)</button>
+      <button class="btn-ghost" onclick="doExport(false)">仅生成密文</button>
+    </div>
+    <div id="expResultWrap" style="display:none;">
+      <div class="row" style="margin-bottom:6px;"><span class="sub">加密密文：</span><button class="btn-ghost btn-sm" onclick="copyText(document.getElementById('expOutput').value)">复制</button></div>
+      <textarea id="expOutput" readonly></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Import -->
+<div id="modalImport" class="modal-mask" onclick="if(event.target===this)closeModal('modalImport')">
+  <div class="modal">
+    <div class="modal-hd"><span>解密导入配置</span><button class="btn-ghost btn-sm" onclick="closeModal('modalImport')">关闭</button></div>
+    <div class="field full" style="margin-bottom:8px;"><label>选择 .butch 加密文件</label><input id="impFile" type="file" accept=".butch,.json,.txt" onchange="loadImportFile(this)" /></div>
+    <div class="field full" style="margin-bottom:8px;"><label>或粘贴密文</label><textarea id="impContent" placeholder='{"format":"butch-link-bundle-v1",...}'></textarea></div>
+    <div class="field full" style="margin-bottom:10px;"><label>解密密码</label><input id="impPass" type="password" placeholder="输入密码" /></div>
+    <button class="btn-primary" onclick="doImport()">解密并导入</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let currentState = 'disconnected';
+let currentCfg = null;
+let allPresets = [];
+let loadedOnce = false;
+let butchKeyInfo = { public_key: '', deploy_command: '' };
+let serverPings = {};
+let scannedAppsList = [];
+
+// Theme switcher: auto -> light -> dark
+const themeModes = ['auto', 'light', 'dark'];
+const themeNames = { auto: '自动', light: '浅色', dark: '深色' };
+let themeMode = localStorage.getItem('butch_theme') || 'auto';
+function applyTheme() {
+  if (themeMode === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', themeMode);
+  document.getElementById('themeLabel').innerText = themeNames[themeMode] || '自动';
+}
+function cycleTheme() {
+  themeMode = themeModes[(themeModes.indexOf(themeMode) + 1) % themeModes.length];
+  localStorage.setItem('butch_theme', themeMode);
+  applyTheme();
+}
+applyTheme();
+
+function switchTab(name, el) {
+  document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('pane-' + name).classList.add('active');
+  if (name === 'servers') { fetchButchKey(); pingAllServers(); }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function copyText(text) { if (text) navigator.clipboard.writeText(text).then(() => showToast('已复制')); }
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function maskHost(host) {
+  const h = (host || '').trim();
+  const segs = h.split('.');
+  if (segs.length === 4 && segs.every(s => /^\d+$/.test(s))) return `${segs[0]}.${segs[1]}.*.*`;
+  if (segs.length >= 3) return `${segs[0]}.*.*`;
+  return h;
+}
+
+function latPill(id) {
+  const p = serverPings[id];
+  if (!p) return '<span class="pill pill-muted mono">--</span>';
+  if (!p.ok || p.latency_ms < 0) return '<span class="pill pill-red">超时</span>';
+  const c = p.latency_ms < 100 ? 'pill-green' : (p.latency_ms < 250 ? 'pill-amber' : 'pill-red');
+  return `<span class="pill ${c} mono">${p.latency_ms} ms</span>`;
+}
+
+async function pingAllServers() {
+  try {
+    const res = await fetch('/api/servers/ping');
+    const d = await res.json();
+    (d.results || []).forEach(r => { serverPings[r.id] = r; });
+    renderServers();
+  } catch (e) {}
+}
+
+async function fetchButchKey() {
+  try {
+    const res = await fetch('/api/key');
+    if (res.ok) {
+      butchKeyInfo = await res.json();
+      document.getElementById('butchPubKeyBox').innerText = butchKeyInfo.public_key || '';
+      document.getElementById('manualCmdBox').innerText = butchKeyInfo.deploy_command || '';
+    }
+  } catch (e) {}
+}
+
+function serverName(id) {
+  const f = ((currentCfg && currentCfg.servers) || []).find(s => s.id === id);
+  return f ? f.name : id;
+}
+
+function renderServers() {
+  const list = (currentCfg && currentCfg.servers) || [];
+  const activeId = currentCfg ? currentCfg.active_server_id : '';
+  document.getElementById('navSrvCount').innerText = list.length;
+
+  const sel = document.getElementById('homeNodeSelect');
+  if (!list.length) {
+    sel.innerHTML = '<option value="">暂无节点 · 请前往「节点」页添加</option>';
+  } else {
+    sel.innerHTML = list.map(s => {
+      const p = serverPings[s.id];
+      const latTxt = p ? (p.ok ? ` · ${p.latency_ms}ms` : ' · 超时') : '';
+      return `<option value="${s.id}" ${s.id === activeId ? 'selected' : ''}>${s.name.replace(/</g,'&lt;')} (${maskHost(s.host)}${latTxt})</option>`;
+    }).join('');
+  }
+
+  document.getElementById('serverList').innerHTML = list.map(s => {
+    const isAct = s.id === activeId;
+    return `
+      <div class="list-item">
+        <div class="item-left">
+          <strong>${s.name.replace(/</g,'&lt;')}</strong>
+          ${latPill(s.id)}
+          <span class="sub mono">${s.username}@${maskHost(s.host)}:${s.port}</span>
+          ${isAct ? '<span class="pill pill-green">当前</span>' : ''}
+        </div>
+        <div class="btns">
+          ${!isAct ? `<button class="btn-ghost btn-sm" onclick="selectServer('${s.id}')">切换</button>` : ''}
+          <button class="btn-ghost btn-sm" onclick="openEditServerModal('${s.id}')">编辑</button>
+          <button class="btn-danger btn-sm" onclick="deleteServer('${s.id}')">删除</button>
+        </div>
+      </div>`;
+  }).join('') || '<div class="sub" style="padding:8px 2px;">暂无节点，点击右上角「+ 添加节点」开始。</div>';
+
+  let opts = `<option value="PROXY">走当前默认节点</option><option value="DIRECT">本机直连</option>`;
+  list.forEach(s => { opts += `<option value="SRV:${s.id}">指定 → ${s.name.replace(/</g,'&lt;')}</option>`; });
+  ['newRuleTarget', 'editRuleTarget'].forEach(id => {
+    const rSel = document.getElementById(id);
+    if (!rSel) return;
+    const prev = rSel.value;
+    rSel.innerHTML = opts;
+    if (prev) rSel.value = prev;
+  });
+}
+
+function renderPresets() {
+  if (!currentCfg || !allPresets.length) return;
+  const onSet = new Set(currentCfg.enabled_presets || []);
+  document.getElementById('presetGrid').innerHTML = allPresets.map(p => {
+    const on = onSet.has(p.id);
+    const pill = p.action === 'DIRECT' ? '<span class="pill pill-blue">直连</span>' : '<span class="pill pill-green">放通</span>';
+    return `
+      <div class="preset-card ${on ? 'on' : ''}" onclick="togglePreset('${p.id}')">
+        <div>
+          <div style="font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:6px;">${p.name} ${pill}</div>
+          <div class="sub" style="margin-top:2px;">${p.description}</div>
+        </div>
+        <div class="switch"></div>
+      </div>`;
+  }).join('');
+}
+
+function renderRules() {
+  const list = (currentCfg && currentCfg.named_rules) || [];
+  const enabledCount = ((currentCfg && currentCfg.enabled_presets) || []).length + list.filter(r => !r.disabled).length;
+  document.getElementById('navRuleCount').innerText = enabledCount;
+
+  const box = document.getElementById('customList');
+  if (!list.length) {
+    box.innerHTML = '<div class="sub" style="padding:8px 2px;">暂无自定义规则。支持 *.openai.com 等泛解析，按从上到下顺序生效。</div>';
+    return;
+  }
+  box.innerHTML = list.map((r, i) => {
+    let badge = '<span class="pill pill-green">默认节点</span>';
+    if (r.server_id) badge = `<span class="pill pill-amber">指定 → ${serverName(r.server_id).replace(/</g,'&lt;')}</span>`;
+    else if (r.action === 'DIRECT') badge = '<span class="pill pill-blue">本机直连</span>';
+    return `
+      <div class="list-item" style="${r.disabled ? 'opacity:0.45;' : ''}">
+        <div class="item-left">
+          <strong>${(r.name || r.pattern).replace(/</g,'&lt;')}</strong>
+          <span class="mono sub">${r.pattern.replace(/</g,'&lt;')}</span>
+          ${badge}
+        </div>
+        <div class="btns">
+          <button class="btn-ghost btn-sm" onclick="toggleRuleDisabled(${i})">${r.disabled ? '启用' : '停用'}</button>
+          <button class="btn-ghost btn-sm" onclick="openEditRuleModal(${i})">编辑</button>
+          <button class="btn-danger btn-sm" onclick="removeRule(${i})">删除</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderApps() {
+  if (!currentCfg) return;
+  const showApps = !currentCfg.set_system_proxy;
+  document.getElementById('appInjectCard').style.display = showApps ? 'block' : 'none';
+  if (!showApps) return;
+  const list = currentCfg.target_apps || [];
+  const canLaunch = currentState === 'connected';
+  document.getElementById('btnLaunchAll').disabled = !canLaunch || !list.length;
+  document.getElementById('targetAppsList').innerHTML = list.map(a => `
+    <div class="list-item">
+      <div class="item-left"><strong>${a.name.replace(/</g,'&lt;')}</strong><span class="sub mono">${a.path.replace(/</g,'&lt;')}</span></div>
+      <div class="btns">
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;">
+          <input type="checkbox" ${a.auto_launch ? 'checked' : ''} onchange="toggleAppAuto('${a.id}')" style="width:13px;height:13px;" />自动
+        </label>
+        <button class="btn-primary btn-sm" onclick="launchTargetApp('${a.id}')" ${canLaunch ? '' : 'disabled'}>注入启动</button>
+        <button class="btn-danger btn-sm" onclick="deleteTargetApp('${a.id}')">删</button>
+      </div>
+    </div>`).join('') || '<div class="sub" style="padding:6px 2px;">从上方下拉选择本机应用添加即可。</div>';
+}
+
+function renderAll() { renderServers(); renderPresets(); renderRules(); renderApps(); }
+
+async function saveCfg(payload, msg) {
+  const res = await fetch('/api/config', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  const d = await res.json();
+  if (res.ok) { currentCfg = d.config; renderAll(); if (msg) showToast(msg); poll(); }
+  else showToast(d.error || '保存失败');
+}
+
+async function chooseProxyMode(sysProxy, fromOnboard) {
+  if (!currentCfg) return;
+  if (fromOnboard) closeModal('modalOnboard');
+  await saveCfg(Object.assign({}, currentCfg, { set_system_proxy: sysProxy, proxy_mode_chosen: true }),
+    sysProxy ? '已切换为系统代理模式' : '已切换为应用注入模式');
+}
+async function setRoutingMode(mode) {
+  if (!currentCfg) return;
+  await saveCfg(Object.assign({}, currentCfg, { routing_mode: mode }), mode === 'rule' ? '智能规则模式' : '全局模式');
+}
+async function togglePreset(id) {
+  const set = new Set(currentCfg.enabled_presets || []);
+  if (set.has(id)) set.delete(id); else set.add(id);
+  await saveCfg(Object.assign({}, currentCfg, { enabled_presets: Array.from(set) }), '规则已更新');
+}
+async function addCustomRule() {
+  const nameIn = document.getElementById('newRuleName'), domIn = document.getElementById('newDomain');
+  const name = nameIn.value.trim(), pat = domIn.value.trim().replace(/^https?:\/\//i, '').split('/')[0].trim();
+  if (!name || !pat) { showToast('请填写规则名称和域名'); return; }
+  const target = document.getElementById('newRuleTarget').value;
+  let action = 'PROXY', serverId = '';
+  if (target === 'DIRECT') action = 'DIRECT';
+  else if (target.startsWith('SRV:')) serverId = target.slice(4);
+  const match = /[*?]/.test(pat) ? 'WILDCARD' : 'DOMAIN-SUFFIX';
+  const list = (currentCfg.named_rules || []).slice();
+  list.unshift({ name, match, pattern: pat, action, server_id: serverId });
+  nameIn.value = ''; domIn.value = '';
+  await saveCfg(Object.assign({}, currentCfg, { named_rules: list }), `已添加规则「${name}」`);
+}
+async function removeRule(idx) {
+  const list = (currentCfg.named_rules || []).slice(); list.splice(idx, 1);
+  await saveCfg(Object.assign({}, currentCfg, { named_rules: list }), '已删除规则');
+}
+async function toggleRuleDisabled(idx) {
+  const list = (currentCfg.named_rules || []).map(r => Object.assign({}, r));
+  if (!list[idx]) return; list[idx].disabled = !list[idx].disabled;
+  await saveCfg(Object.assign({}, currentCfg, { named_rules: list }), list[idx].disabled ? '已停用规则' : '已启用规则');
+}
+function openEditRuleModal(idx) {
+  const r = (currentCfg.named_rules || [])[idx]; if (!r) return;
+  document.getElementById('editRuleIdx').value = String(idx);
+  document.getElementById('editRuleName').value = r.name || '';
+  document.getElementById('editRulePattern').value = r.pattern || '';
+  const sel = document.getElementById('editRuleTarget');
+  sel.value = r.server_id ? ('SRV:' + r.server_id) : (r.action === 'DIRECT' ? 'DIRECT' : 'PROXY');
+  openModal('modalEditRule');
+}
+async function submitEditRule() {
+  const idx = parseInt(document.getElementById('editRuleIdx').value, 10);
+  const name = document.getElementById('editRuleName').value.trim();
+  const pat = document.getElementById('editRulePattern').value.trim().replace(/^https?:\/\//i, '').split('/')[0].trim();
+  if (!name || !pat) { showToast('请填写规则名称和域名'); return; }
+  const target = document.getElementById('editRuleTarget').value;
+  let action = 'PROXY', serverId = '';
+  if (target === 'DIRECT') action = 'DIRECT';
+  else if (target.startsWith('SRV:')) serverId = target.slice(4);
+  const list = (currentCfg.named_rules || []).map(r => Object.assign({}, r));
+  if (!list[idx]) return;
+  list[idx] = Object.assign(list[idx], { name, match: /[*?]/.test(pat) ? 'WILDCARD' : 'DOMAIN-SUFFIX', pattern: pat, action, server_id: serverId });
+  closeModal('modalEditRule');
+  await saveCfg(Object.assign({}, currentCfg, { named_rules: list }), `已更新规则「${name}」`);
+}
+
+async function selectServer(id) {
+  if (!id || (currentCfg && currentCfg.active_server_id === id)) return;
+  const res = await fetch('/api/servers/select', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id }) });
+  const d = await res.json();
+  if (res.ok) { currentCfg = d.config; renderAll(); showToast('已切换到: ' + serverName(id)); poll(); }
+  else showToast(d.error || '切换失败');
+}
+async function deleteServer(id) {
+  if (!confirm('确定删除该节点？')) return;
+  const res = await fetch('/api/servers/delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id }) });
+  const d = await res.json();
+  if (res.ok) { currentCfg = d.config; renderAll(); showToast('已删除'); poll(); }
+  else showToast(d.error || '删除失败');
+}
+function openEditServerModal(id) {
+  const srv = ((currentCfg && currentCfg.servers) || []).find(s => s.id === id); if (!srv) return;
+  document.getElementById('editSrvId').value = srv.id;
+  document.getElementById('editSrvName').value = srv.name || '';
+  document.getElementById('editSrvHost').value = srv.host || '';
+  document.getElementById('editSrvPort').value = srv.port || 22;
+  document.getElementById('editSrvUser').value = srv.username || 'root';
+  openModal('modalEditServer');
+}
+async function submitEditServer() {
+  const id = document.getElementById('editSrvId').value;
+  const name = document.getElementById('editSrvName').value.trim(), host = document.getElementById('editSrvHost').value.trim();
+  if (!name || !host) { showToast('请填写名称和 IP'); return; }
+  const res = await fetch('/api/servers/update', { method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id, name, host, port: parseInt(document.getElementById('editSrvPort').value,10)||22, username: document.getElementById('editSrvUser').value.trim()||'root' }) });
+  const d = await res.json();
+  if (res.ok) { currentCfg = d.config; renderAll(); closeModal('modalEditServer'); showToast('已更新节点'); pingAllServers(); poll(); }
+  else showToast(d.error || '更新失败');
+}
+
+function openAddServerModal() {
+  ['addName','addHost','addPass'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('addPort').value = '22'; document.getElementById('addUser').value = 'root';
+  document.getElementById('deploySteps').style.display = 'none';
+  switchAddMode('auto'); fetchButchKey(); openModal('modalAddServer');
+}
+function switchAddMode(m) {
+  ['auto','manual','existing'].forEach(k => {
+    document.getElementById('seg-'+k).classList.toggle('active', k===m);
+    document.getElementById('addPane-'+k).classList.toggle('active', k===m);
+  });
+}
+async function submitAutoDeploy() {
+  const name = document.getElementById('addName').value.trim(), host = document.getElementById('addHost').value.trim(), pass = document.getElementById('addPass').value;
+  if (!name || !host || !pass) { showToast('请填写名称、IP 和密码'); return; }
+  const btn = document.getElementById('btnAutoDeploy'), box = document.getElementById('deploySteps');
+  btn.disabled = true; btn.innerText = '部署中...'; box.style.display = 'block';
+  box.innerHTML = '<div class="log-info">正在写入统一 butch-link 公钥...</div>';
+  try {
+    const res = await fetch('/api/deploy', { method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ name, host, port: parseInt(document.getElementById('addPort').value,10)||22, username: document.getElementById('addUser').value.trim()||'root', password: pass }) });
+    const d = await res.json();
+    let html = (d.steps||[]).map(s => `<div class="log-success">✓ ${s}</div>`).join('');
+    if (!d.ok) html += `<div class="log-error">✕ ${d.error||'失败'}</div>`;
+    else { html += `<div class="log-success">✓ 已添加到节点列表！</div>`; document.getElementById('addPass').value=''; loadedOnce=false; poll(); pingAllServers(); }
+    box.innerHTML = html;
+  } finally { btn.disabled = false; btn.innerText = '一键自动部署并添加'; }
+}
+async function submitDirectAdd() {
+  const name = document.getElementById('addName').value.trim(), host = document.getElementById('addHost').value.trim();
+  if (!name || !host) { showToast('请填写节点名称和 IP'); return; }
+  const res = await fetch('/api/servers/add', { method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name, host, port: parseInt(document.getElementById('addPort').value,10)||22, username: document.getElementById('addUser').value.trim()||'root' }) });
+  const d = await res.json();
+  if (res.ok) { currentCfg = d.config; renderAll(); closeModal('modalAddServer'); showToast('已添加: ' + name); pingAllServers(); }
+  else showToast(d.error || '添加失败');
+}
+
+async function loadScannedApps() {
+  try {
+    const res = await fetch('/api/apps/scan'); const d = await res.json();
+    scannedAppsList = d.apps || [];
+    document.getElementById('scanAppSelect').innerHTML = '<option value="">从本机已安装应用中快速选择...</option>' +
+      scannedAppsList.map((a, i) => `<option value="${i}">${a.name.replace(/</g,'&lt;')}</option>`).join('');
+  } catch (e) {}
+}
+function pickScannedApp(sel) {
+  const idx = parseInt(sel.value, 10); if (isNaN(idx) || !scannedAppsList[idx]) return;
+  document.getElementById('appName').value = scannedAppsList[idx].name;
+  document.getElementById('appPath').value = scannedAppsList[idx].path;
+  sel.value = '';
+}
+async function addTargetApp() {
+  const n = document.getElementById('appName'), p = document.getElementById('appPath');
+  if (!n.value.trim() || !p.value.trim()) { showToast('请填写应用名称和路径'); return; }
+  const res = await fetch('/api/apps/add', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ name: n.value.trim(), path: p.value.trim() }) });
+  const d = await res.json(); if (res.ok) { currentCfg = d.config; n.value=''; p.value=''; renderApps(); showToast('已添加应用'); }
+  else showToast(d.error || '失败');
+}
+async function deleteTargetApp(id) {
+  const res = await fetch('/api/apps/delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id }) });
+  const d = await res.json(); if (res.ok) { currentCfg = d.config; renderApps(); }
+}
+async function toggleAppAuto(id) {
+  const res = await fetch('/api/apps/toggle-auto', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id }) });
+  const d = await res.json(); if (res.ok) { currentCfg = d.config; renderApps(); }
+}
+async function launchTargetApp(id) {
+  const res = await fetch('/api/apps/launch', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id }) });
+  const d = await res.json(); showToast(res.ok ? '已注入启动' : (d.error || '失败'));
+}
+async function launchAllTargetApps() {
+  const res = await fetch('/api/apps/launch-all', { method: 'POST' });
+  const d = await res.json(); showToast(res.ok && d.ok ? `已注入启动 ${d.launched}/${d.total} 个应用` : (d.error || '失败'));
+}
+
+function openExportModal() { document.getElementById('expPass').value=''; document.getElementById('expResultWrap').style.display='none'; openModal('modalExport'); }
+async function doExport(dl) {
+  const password = document.getElementById('expPass').value; if (password.length < 4) { showToast('密码至少 4 位'); return; }
+  const res = await fetch('/api/export', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ password }) });
+  const d = await res.json(); if (!res.ok) { showToast(d.error || '失败'); return; }
+  document.getElementById('expOutput').value = d.content; document.getElementById('expResultWrap').style.display='block';
+  if (dl) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([d.content],{type:'application/json'})); a.download = d.filename; a.click(); showToast('已下载加密备份'); }
+}
+function openImportModal() { document.getElementById('impFile').value=''; document.getElementById('impContent').value=''; document.getElementById('impPass').value=''; openModal('modalImport'); }
+function loadImportFile(el) { const f = el.files&&el.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => document.getElementById('impContent').value = r.result||''; r.readAsText(f); }
+async function doImport() {
+  const content = document.getElementById('impContent').value.trim(), password = document.getElementById('impPass').value;
+  if (!content || !password) { showToast('请提供密文和密码'); return; }
+  const res = await fetch('/api/import', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ content, password }) });
+  const d = await res.json(); if (!res.ok) { showToast(d.error || '导入失败'); return; }
+  currentCfg = d.config; renderAll(); fetchButchKey(); pingAllServers(); closeModal('modalImport');
+  showToast(`已导入 ${d.imported} 台节点`);
+}
+async function savePorts() {
+  await saveCfg(Object.assign({}, currentCfg, { local_http_port: parseInt(document.getElementById('cfgHttpPort').value,10)||10809, local_socks_port: parseInt(document.getElementById('cfgSocksPort').value,10)||10808 }), '端口已保存');
+}
+async function cleanProxyCache() {
+  const btn = document.getElementById('btnCleanCache'), box = document.getElementById('cleanCacheResult');
+  btn.disabled = true; btn.innerText = '清理中...';
+  try {
+    const res = await fetch('/api/sysproxy/clean', { method: 'POST' });
+    const d = await res.json(); box.style.display = 'block';
+    box.innerHTML = res.ok ? (d.actions||[]).map(a => `<div class="log-success">✓ ${a}</div>`).join('') : `<div class="log-error">✕ ${d.error}</div>`;
+    if (res.ok) showToast('代理与 DNS 缓存已清理');
+  } finally { btn.disabled = false; btn.innerText = '一键清理系统代理与 DNS 缓存'; }
+}
+
+async function toggleConnect() {
+  const url = (currentState === 'disconnected' || currentState === 'error') ? '/api/connect' : '/api/disconnect';
+  const res = await fetch(url, { method: 'POST' });
+  const d = await res.json(); if (!res.ok) showToast(d.error || '操作失败'); poll();
+}
+async function runCheck() {
+  const btn = document.getElementById('btnCheck'), grid = document.getElementById('epGrid');
+  btn.disabled = true; btn.innerText = '测速中...'; grid.style.display = 'grid';
+  try {
+    const res = await fetch('/api/check'); const d = await res.json();
+    grid.innerHTML = (d.results||[]).map(r => `<div class="ep"><div class="row"><strong>${r.name}</strong><span class="${r.ok?'pill pill-green':'pill pill-red'} mono">${r.ok?r.latency_ms+' ms':'失败'}</span></div><div class="sub" style="margin-top:4px;">${r.ok?'HTTP '+r.status:(r.error||'不可达')}</div></div>`).join('');
+  } finally { btn.disabled = false; btn.innerText = '放通测速'; }
+}
+async function quitApp() { if (confirm('断开链路并退出 Butch Link？')) await fetch('/api/quit', { method: 'POST' }); }
+
+async function poll() {
+  try {
+    const res = await fetch('/api/status');
+    const data = await res.json();
+    const st = data.status; currentCfg = data.config; allPresets = data.presets || []; currentState = st.state;
+
+    document.getElementById('dot').className = 'dot ' + st.state;
+    const map = { disconnected:'未连接', connecting:'连接中', connected:'已连接', reconnecting:'重连中', error:'异常' };
+    document.getElementById('statusText').innerText = map[st.state] || st.state;
+    document.getElementById('sideLat').innerText = (st.state === 'connected' && st.active_latency_ms > 0) ? (st.active_latency_ms + ' ms') : '--';
+    document.getElementById('sideRule').innerText = st.state === 'connected' ? (st.last_rule_name || st.active_server_name || '已就绪') : (st.active_server_name || '等待连接');
+
+    const btn = document.getElementById('btnToggle');
+    if (st.state === 'disconnected' || st.state === 'error') { btn.innerText = '连接链路'; btn.className = 'btn-primary btn-lg'; }
+    else { btn.innerText = '断开链路'; btn.className = 'btn-danger btn-lg'; }
+
+    document.getElementById('pmSys').classList.toggle('active', !!currentCfg.set_system_proxy);
+    document.getElementById('pmApp').classList.toggle('active', !currentCfg.set_system_proxy);
+    document.getElementById('rmRule').classList.toggle('active', currentCfg.routing_mode !== 'global');
+    document.getElementById('rmGlobal').classList.toggle('active', currentCfg.routing_mode === 'global');
+
+    document.getElementById('httpAddr').innerText = st.http_addr;
+    document.getElementById('socksAddr').innerText = st.socks_addr;
+    document.getElementById('lastRuleStat').innerText = st.last_rule_name || '--';
+
+    const errBox = document.getElementById('errBox');
+    if (st.last_error) { errBox.style.display = 'block'; errBox.innerText = st.last_error; }
+    else errBox.style.display = 'none';
+
+    if (!loadedOnce) {
+      document.getElementById('cfgHttpPort').value = currentCfg.local_http_port || 10809;
+      document.getElementById('cfgSocksPort').value = currentCfg.local_socks_port || 10808;
+      renderAll(); pingAllServers(); fetchButchKey(); loadScannedApps();
+      if (!currentCfg.proxy_mode_chosen) openModal('modalOnboard');
+      loadedOnce = true;
+    } else {
+      renderApps();
+    }
+
+    const conns = (st.recent_conns || []).slice().reverse();
+    document.getElementById('connBody').innerHTML = conns.map(c =>
+      `<tr><td>${c.time}</td><td>${c.target}</td><td><span class="pill ${c.action==='PROXY'?'pill-green':'pill-blue'}">${c.action}</span></td><td>${c.rule}</td></tr>`
+    ).join('') || '<tr><td colspan="4" class="sub">暂无流量记录</td></tr>';
+
+    const logsBox = document.getElementById('logsBox');
+    logsBox.innerHTML = (st.logs || []).map(l => `<div class="log-${l.level}">[${l.time}] ${l.message.replace(/</g,'&lt;')}</div>`).join('');
+    logsBox.scrollTop = logsBox.scrollHeight;
+  } catch (e) {}
+}
+
+poll();
+setInterval(poll, 1500);
+</script>
+</body>
+</html>
