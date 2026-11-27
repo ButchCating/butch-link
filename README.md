@@ -15,6 +15,12 @@
   <img src="https://img.shields.io/badge/Protocol-Standard%20SSH--2.0-10B981" alt="Protocol" />
 </p>
 
+<p align="center">
+  <a href="https://butchcating.github.io/butch-link/"><strong>🌐 访问官方网站</strong></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://github.com/ButchCating/butch-link/releases"><strong>📦 下载最新版本</strong></a>
+</p>
+
 ---
 
 ## ✨ 简介
@@ -105,11 +111,6 @@ CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o butch-link .
 # 交叉编译 Windows (64-bit, 无黑框)
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-s -w -H windowsgui" -o ButchLink.exe .
 ```
-
-## 🌐 官方网站
-
-- **在线官网（GitHub Pages）**：https://butchcating.github.io/butch-link/
-- 静态官网源码位于 [`docs/`](docs/index.html)，在 GitHub 仓库 `Settings → Pages` 中将 Source 设为 `main` 分支的 `/docs` 目录即可自动部署上线。
 
 ## ⚠️ 免责声明
 
