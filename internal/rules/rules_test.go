@@ -117,4 +117,14 @@ func TestTopToBottomRulePriority(t *testing.T) {
 	if res := eng.Match("disabled.example.com"); res.Action != ActionDirect {
 		t.Fatalf("expected disabled rule to be ignored, got %+v", res)
 	}
+
+	// Global mode bypasses all rules except localhost/LAN
+	cfg.RoutingMode = "global"
+	globalEng := NewEngine(cfg)
+	if res := globalEng.Match("status.openai.com"); res.Action != ActionProxy || res.ServerID != "" || res.Rule != "GLOBAL" {
+		t.Fatalf("expected global mode to route status.openai.com via default server, got %+v", res)
+	}
+	if res := globalEng.Match("127.0.0.1"); res.Action != ActionDirect {
+		t.Fatalf("expected 127.0.0.1 -> DIRECT even in global mode, got %+v", res)
+	}
 }

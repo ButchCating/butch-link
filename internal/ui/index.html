@@ -1128,8 +1128,16 @@ async function poll() {
 
     document.getElementById('pmSys').classList.toggle('active', !!currentCfg.set_system_proxy);
     document.getElementById('pmApp').classList.toggle('active', !currentCfg.set_system_proxy);
-    document.getElementById('rmRule').classList.toggle('active', currentCfg.routing_mode !== 'global');
-    document.getElementById('rmGlobal').classList.toggle('active', currentCfg.routing_mode === 'global');
+    const isGlobal = currentCfg.routing_mode === 'global';
+    document.getElementById('rmRule').classList.toggle('active', !isGlobal);
+    document.getElementById('rmGlobal').classList.toggle('active', isGlobal);
+
+    // Hide Rules navigation item in Global mode; auto-return to Home if currently viewing Rules
+    const navRules = document.getElementById('nav-rules');
+    navRules.style.display = isGlobal ? 'none' : 'flex';
+    if (isGlobal && document.getElementById('pane-rules').classList.contains('active')) {
+      switchTab('home', document.getElementById('nav-home'));
+    }
 
     document.getElementById('httpAddr').innerText = st.http_addr;
     document.getElementById('socksAddr').innerText = st.socks_addr;

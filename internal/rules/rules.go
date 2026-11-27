@@ -352,7 +352,12 @@ func (e *Engine) Match(host string) MatchResult {
 		return MatchResult{Action: ActionDirect, RuleName: "本地/局域网", Rule: "LOCAL/LAN"}
 	}
 
-	// 1. Pinned host-to-server rules (highest priority)
+	// Global mode: 100% of non-local traffic routes directly through the active default server
+	if e.mode == "global" {
+		return MatchResult{Action: ActionProxy, RuleName: "全局模式", Rule: "GLOBAL"}
+	}
+
+	// 1. Legacy hostRoutes (if any)
 	for _, r := range e.hostRoutes {
 		if matchRule(r, h) {
 			return MatchResult{Action: ActionProxy, ServerID: r.ServerID, RuleName: r.Name, Rule: r.Raw}
@@ -371,10 +376,6 @@ func (e *Engine) Match(host string) MatchResult {
 		if r.Action == ActionDirect && matchRule(r, h) {
 			return MatchResult{Action: ActionDirect, RuleName: r.Name, Rule: r.Raw}
 		}
-	}
-
-	if e.mode == "global" {
-		return MatchResult{Action: ActionProxy, RuleName: "全局模式", Rule: "GLOBAL"}
 	}
 
 	// 4. Preset PROXY rules
