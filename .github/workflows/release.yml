@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+
+      - name: Run Tests
+        run: go test -v ./...
+
+      - name: Build macOS App & DMG
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#v}"
+          mkdir -p "build/Butch Link.app/Contents/MacOS" "build/Butch Link.app/Contents/Resources" /tmp/butch.iconset
+
+          for sz in 16 32 128 256 512; do
+            sips -z $sz $sz assets/logo.png --out "/tmp/butch.iconset/icon_${sz}x${sz}.png" >/dev/null
+            sz2=$((sz * 2))
+            sips -z $sz2 $sz2 assets/logo.png --out "/tmp/butch.iconset/icon_${sz}x${sz}@2x.png" >/dev/null
+          done
+          iconutil -c icns /tmp/butch.iconset -o "build/Butch Link.app/Contents/Resources/AppIcon.icns"
+
+          printf '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n  <key>CFBundleName</key><string>Butch Link</string>\n  <key>CFBundleDisplayName</key><string>Butch Link</string>\n  <key>CFBundleIdentifier</key><string>com.butchcating.butch-link</string>\n  <key>CFBundleVersion</key><string>%s</string>\n  <key>CFBundleShortVersionString</key><string>%s</string>\n  <key>CFBundleExecutable</key><string>butch-link</string>\n  <key>CFBundleIconFile</key><string>AppIcon</string>\n  <key>CFBundlePackageType</key><string>APPL</string>\n  <key>LSMinimumSystemVersion</key><string>12.0</string>\n  <key>LSUIElement</key><true/>\n</dict>\n</plist>\n' "$VER" "$VER" > "build/Butch Link.app/Contents/Info.plist"
+
+          CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o "build/Butch Link.app/Contents/MacOS/butch-link" .
+          chmod +x "build/Butch Link.app/Contents/MacOS/butch-link"
+          codesign --force --deep --sign - "build/Butch Link.app"
+
+          mkdir -p /tmp/butch-dmg
+          cp -R "build/Butch Link.app" /tmp/butch-dmg/
+          ln -s /Applications /tmp/butch-dmg/Applications
+          hdiutil create -volname "Butch Link" -srcfolder /tmp/butch-dmg -ov -format UDZO "build/Butch-Link-${TAG}-macOS-arm64.dmg"
+
+      - name: Build Windows Executable
+        run: |
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H windowsgui" -o "build/ButchLink.exe" .
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" \
+            "build/Butch-Link-${TAG}-macOS-arm64.dmg" \
+            "build/ButchLink.exe" \
+            --title "Butch Link ${TAG}" \
+            --notes "## Butch Link ${TAG}
+
+          - **macOS (Apple Silicon)**：下载 \`Butch-Link-${TAG}-macOS-arm64.dmg\`，双击并将 **Butch Link** 拖入「应用程序」文件夹即可使用。
+          - **Windows (64位)**：下载 \`ButchLink.exe\`，双击直接运行（绿色单文件，内嵌图标）。
+
+          > 服务端零安装 · 纯标准 SSH 协议 · 自动跟随浅色/深色主题 · 多节点分流与 AES-256-GCM 加密迁移。"
