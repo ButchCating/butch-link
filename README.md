@@ -18,10 +18,22 @@
 <p align="center">
   <a href="https://butchcating.github.io/butch-link/"><strong>🌐 访问官方网站</strong></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://butchcating.github.io/butch-link/#video"><strong>🎬 观看全功能视频演示</strong></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://github.com/ButchCating/butch-link/releases"><strong>📦 下载最新版本</strong></a>
 </p>
 
 ---
+
+## 🎬 全功能视频演示（5 分 47 秒 · 1080p 中文旁白与字幕）
+
+<p align="center">
+  <a href="https://butchcating.github.io/butch-link/#video" title="点击前往官方网站在线播放 1080p 全功能演示视频">
+    <img src="docs/video-poster.jpg" width="760" alt="Butch Link v1.2.1 全功能使用演示视频封面" />
+  </a>
+  <br/>
+  <sub>👉 <a href="https://butchcating.github.io/butch-link/#video"><strong>点击前往官网在线播放（支持 12 章节一键跳转）</strong></a> &nbsp;|&nbsp; <a href="https://butchcating.github.io/butch-link/tutorial.mp4">直接打开 MP4 视频</a></sub>
+</p>
 
 ## ✨ 简介
 
