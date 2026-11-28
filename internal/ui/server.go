@@ -123,6 +123,7 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"key_exists": keyExists,
 		"os":         runtime.GOOS,
 		"arch":       runtime.GOARCH,
+		"mobile":     runtime.GOOS == "android" || runtime.GOOS == "ios",
 	})
 }
 

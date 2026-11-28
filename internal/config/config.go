@@ -65,9 +65,29 @@ type Config struct {
 	CustomRules     []string    `json:"custom_rules,omitempty"` // legacy string rules (auto-migrated)
 }
 
-var migrateOnce sync.Once
+var (
+	migrateOnce sync.Once
+	customDirMu sync.RWMutex
+	customDir   string
+)
+
+// SetCustomDir overrides the default ~/.butch-link storage directory (used on Android/iOS).
+func SetCustomDir(dir string) {
+	customDirMu.Lock()
+	customDir = strings.TrimSpace(dir)
+	customDirMu.Unlock()
+}
 
 func Dir() (string, error) {
+	customDirMu.RLock()
+	override := customDir
+	customDirMu.RUnlock()
+	if override != "" {
+		if err := os.MkdirAll(override, 0700); err != nil {
+			return "", err
+		}
+		return override, nil
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err

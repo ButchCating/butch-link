@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Go-1.23+-00ADD8?logo=go&logoColor=white" alt="Go" />
-  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-111215" alt="Platform" />
+  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%20%7C%20Android%20%7C%20iOS-111215" alt="Platform" />
   <img src="https://img.shields.io/badge/Protocol-Standard%20SSH--2.0-10B981" alt="Protocol" />
 </p>
 
@@ -60,6 +60,8 @@
 - **macOS (Apple Silicon)**：前往本仓库 `Releases` 下载 `Butch Link.app`，拖入「应用程序」文件夹后双击打开。
   > 如首次打开提示“无法验证开发者”，请在「系统设置 → 隐私与安全性」中点击“仍要打开”，或在终端执行 `xattr -cr "/Applications/Butch Link.app"`。
 - **Windows (64位)**：下载 `ButchLink.exe`，放到任意目录双击运行即可（绿色单文件，无需安装）。
+- **Android (8.0+)**：前往 `Releases` 下载 `Butch-Link-v*-Android.apk` 直接安装。内置 Go 核心引擎与原生 `VpnService`，支持从电脑端导出的 `.butch` 加密备份一键导入全部节点与规则。
+- **iOS (15.0+)**：前往 `Releases` 下载未签名 `.ipa`（适用于 TrollStore / 个人签名）或完整 `XcodeProject.zip`（含 `NEPacketTunnelProvider` 网络扩展，用 Xcode 绑定 Apple Developer 账号签名安装到真机）。
 
 ### 2. 首次选择工作方式
 首次打开软件时会弹出引导，选择适合你的模式（之后随时可在「概览」页一键切换）：

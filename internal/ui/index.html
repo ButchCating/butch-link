@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Butch Link</title>
 <link rel="icon" type="image/png" href="/logo.png?v=5" />
 <style>
@@ -337,6 +337,34 @@
     opacity: 0; transform: translateY(8px); transition: all .18s; pointer-events: none; z-index: 100;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Mobile Responsive Layout (Android & iOS) */
+  body.is-mobile .desktop-only { display: none !important; }
+  @media (max-width: 720px) {
+    .shell { flex-direction: column-reverse; height: 100dvh; }
+    .sidebar {
+      width: 100%; flex-direction: row; align-items: center; justify-content: center;
+      border-right: none; border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    .sidebar > div:first-child { width: 100%; }
+    .brand, .sidebar-foot { display: none; }
+    .nav { flex-direction: row; justify-content: space-around; gap: 4px; width: 100%; }
+    .nav-item {
+      flex: 1; flex-direction: column; justify-content: center; gap: 3px;
+      padding: 6px 4px; font-size: 11px; position: relative;
+    }
+    .nav-left { flex-direction: column; gap: 3px; }
+    .nav-item svg { width: 19px; height: 19px; }
+    .nav-count { position: absolute; top: 2px; right: 12px; font-size: 10px; padding: 0 5px; }
+    .main { padding: calc(16px + env(safe-area-inset-top)) 14px 20px; }
+    .hero-top { flex-direction: column; align-items: stretch; }
+    .controls-grid { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .metrics { grid-template-columns: 1fr; gap: 10px; }
+    .ep-grid { grid-template-columns: 1fr; }
+    .list-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .toast { bottom: calc(74px + env(safe-area-inset-bottom)); right: 14px; left: 14px; text-align: center; }
+  }
 </style>
 </head>
 <body>
@@ -395,7 +423,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <span id="themeLabel">自动</span>
         </button>
-        <button class="icon-btn" onclick="quitApp()" title="断开并退出">
+        <button class="icon-btn desktop-only" onclick="quitApp()" title="断开并退出">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           退出
         </button>
@@ -410,7 +438,7 @@
       <div class="page-hd">
         <div>
           <div class="page-title">概览</div>
-          <div class="page-sub">纯标准 SSH 链路 · 关闭窗口后在状态栏后台常驻</div>
+          <div class="page-sub" id="homeSub">纯标准 SSH 链路 · 关闭窗口后在状态栏后台常驻</div>
         </div>
         <button id="btnCheck" class="btn-ghost btn-sm" onclick="runCheck()">放通测速</button>
       </div>
@@ -422,7 +450,7 @@
         </div>
 
         <div class="controls-grid">
-          <div class="ctrl-group">
+          <div class="ctrl-group desktop-only">
             <span class="ctrl-label">工作方式</span>
             <div class="seg-inline">
               <div id="pmSys" class="seg-opt" onclick="chooseProxyMode(true)">系统代理</div>
@@ -1115,6 +1143,11 @@ async function poll() {
     const res = await fetch('/api/status');
     const data = await res.json();
     const st = data.status; currentCfg = data.config; allPresets = data.presets || []; currentState = st.state;
+    if (data.mobile) {
+      document.body.classList.add('is-mobile');
+      const hs = document.getElementById('homeSub');
+      if (hs) hs.innerText = '纯标准 SSH 链路 · 原生 VPN 通道后台常驻';
+    }
 
     document.getElementById('dot').className = 'dot ' + st.state;
     const map = { disconnected:'未连接', connecting:'连接中', connected:'已连接', reconnecting:'重连中', error:'异常' };
