@@ -184,6 +184,7 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           ls -lh release-files/
           gh release create "$TAG" release-files/* \
+            --repo "${{ github.repository }}" \
             --title "Butch Link ${TAG}" \
             --notes "## Butch Link ${TAG}（macOS / Windows / Android / iOS 全平台）
 
