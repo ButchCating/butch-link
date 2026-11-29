@@ -449,21 +449,16 @@
           <button id="btnToggle" class="btn-primary btn-lg" onclick="toggleConnect()">连接链路</button>
         </div>
 
-        <div class="controls-grid">
-          <div class="ctrl-group desktop-only">
-            <span class="ctrl-label">工作方式</span>
+        <div class="controls-grid" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div class="ctrl-group" style="justify-content:space-between;width:100%;flex-wrap:wrap;gap:8px;">
+            <span class="ctrl-label">运行模式</span>
             <div class="seg-inline">
-              <div id="pmSys" class="seg-opt" onclick="chooseProxyMode(true)">系统代理</div>
-              <div id="pmApp" class="seg-opt" onclick="chooseProxyMode(false)">应用注入</div>
+              <div id="modeRule" class="seg-opt" onclick="selectUnifiedMode('rule')">智能分流</div>
+              <div id="modeGlobal" class="seg-opt" onclick="selectUnifiedMode('global')">全局代理</div>
+              <div id="modeApp" class="seg-opt desktop-only" onclick="selectUnifiedMode('app')">仅指定应用</div>
             </div>
           </div>
-          <div class="ctrl-group">
-            <span class="ctrl-label">分流模式</span>
-            <div class="seg-inline">
-              <div id="rmRule" class="seg-opt" onclick="setRoutingMode('rule')">智能规则</div>
-              <div id="rmGlobal" class="seg-opt" onclick="setRoutingMode('global')">全局</div>
-            </div>
-          </div>
+          <div id="modeHint" class="sub" style="font-size:11.5px;"></div>
         </div>
 
         <div id="errBox" class="err-box"></div>
@@ -489,9 +484,15 @@
       <!-- Conditional App Injection Card -->
       <div class="card" id="appInjectCard" style="display:none;">
         <div class="card-hd">
-          <span>指定应用独立注入（不改系统代理，零冲突）</span>
-          <button class="btn-primary btn-sm" id="btnLaunchAll" onclick="launchAllTargetApps()" disabled>一键注入全部</button>
+          <span>仅指定应用（不改系统代理，与 Clash 零冲突）</span>
+          <div class="btns" style="align-items:center;">
+            <label style="font-size:11.5px;color:var(--text-2);display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin-right:4px;">
+              <input type="checkbox" id="appUseRulesChk" onchange="toggleAppUseRules(this.checked)" /> 应用内启用规则
+            </label>
+            <button class="btn-primary btn-sm" id="btnLaunchAll" onclick="launchAllTargetApps()" disabled>一键注入全部</button>
+          </div>
         </div>
+        <div class="sub" style="margin-bottom:10px;">仅对下方「注入启动」的应用生效（适用于 Antigravity / Cursor / Chrome 等）；Safari 与原生 App 请使用「智能分流」或「全局代理」。</div>
         <div class="row" style="margin-bottom:8px;">
           <select id="scanAppSelect" onchange="pickScannedApp(this)" style="flex:1;">
             <option value="">从本机已安装应用中快速选择...</option>
@@ -603,16 +604,16 @@
 <!-- Onboarding Modal -->
 <div id="modalOnboard" class="modal-mask">
   <div class="modal">
-    <div class="modal-hd"><span>选择 Butch Link 工作方式</span></div>
+    <div class="modal-hd"><span>选择 Butch Link 运行模式</span></div>
     <div class="sub">之后随时可在概览页一键切换</div>
     <div class="choice-grid">
-      <div class="choice-card rec" onclick="chooseProxyMode(true, true)">
-        <div class="choice-title">系统代理 <span class="pill pill-green">推荐</span></div>
-        <div class="choice-desc">连接后自动接管系统代理，浏览器和所有应用开箱即用，断开自动还原。</div>
+      <div class="choice-card rec" onclick="selectUnifiedMode('rule', true)">
+        <div class="choice-title">智能分流 <span class="pill pill-green">推荐</span></div>
+        <div class="choice-desc">整机生效（含 Safari、原生 App 与所有软件），按规则放通 AI/外网、国内直连，断开自动还原。</div>
       </div>
-      <div class="choice-card" onclick="chooseProxyMode(false, true)">
-        <div class="choice-title">应用注入 <span class="pill pill-blue">零冲突</span></div>
-        <div class="choice-desc">不修改系统代理，仅为你指定的多个应用单独注入代理，适合与 Clash 共存。</div>
+      <div class="choice-card" onclick="selectUnifiedMode('app', true)">
+        <div class="choice-title">仅指定应用 <span class="pill pill-blue">零冲突</span></div>
+        <div class="choice-desc">不修改系统代理，仅让点名「注入启动」的软件（如 Antigravity / Cursor / Chrome）走节点，适合与 Clash 共存。</div>
       </div>
     </div>
   </div>
@@ -918,15 +919,26 @@ async function saveCfg(payload, msg) {
   else showToast(d.error || '保存失败');
 }
 
-async function chooseProxyMode(sysProxy, fromOnboard) {
+async function selectUnifiedMode(mode, fromOnboard) {
   if (!currentCfg) return;
   if (fromOnboard) closeModal('modalOnboard');
-  await saveCfg(Object.assign({}, currentCfg, { set_system_proxy: sysProxy, proxy_mode_chosen: true }),
-    sysProxy ? '已切换为系统代理模式' : '已切换为应用注入模式');
+  let patch, msg;
+  if (mode === 'rule') {
+    patch = { set_system_proxy: true, routing_mode: 'rule', proxy_mode_chosen: true };
+    msg = '已切换为「智能分流」（整机按规则分流）';
+  } else if (mode === 'global') {
+    patch = { set_system_proxy: true, routing_mode: 'global', proxy_mode_chosen: true };
+    msg = '已切换为「全局代理」（整机全部走默认节点）';
+  } else {
+    patch = { set_system_proxy: false, routing_mode: 'global', proxy_mode_chosen: true };
+    msg = '已切换为「仅指定应用」（不改系统代理）';
+  }
+  await saveCfg(Object.assign({}, currentCfg, patch), msg);
 }
-async function setRoutingMode(mode) {
+async function toggleAppUseRules(useRules) {
   if (!currentCfg) return;
-  await saveCfg(Object.assign({}, currentCfg, { routing_mode: mode }), mode === 'rule' ? '智能规则模式' : '全局模式');
+  await saveCfg(Object.assign({}, currentCfg, { routing_mode: useRules ? 'rule' : 'global' }),
+    useRules ? '已为指定应用启用智能规则' : '指定应用已恢复全部走默认节点');
 }
 async function togglePreset(id) {
   const set = new Set(currentCfg.enabled_presets || []);
@@ -1159,11 +1171,26 @@ async function poll() {
     if (st.state === 'disconnected' || st.state === 'error') { btn.innerText = '连接链路'; btn.className = 'btn-primary btn-lg'; }
     else { btn.innerText = '断开链路'; btn.className = 'btn-danger btn-lg'; }
 
-    document.getElementById('pmSys').classList.toggle('active', !!currentCfg.set_system_proxy);
-    document.getElementById('pmApp').classList.toggle('active', !currentCfg.set_system_proxy);
+    const isAppMode = !currentCfg.set_system_proxy;
     const isGlobal = currentCfg.routing_mode === 'global';
-    document.getElementById('rmRule').classList.toggle('active', !isGlobal);
-    document.getElementById('rmGlobal').classList.toggle('active', isGlobal);
+    document.getElementById('modeRule').classList.toggle('active', !isAppMode && !isGlobal);
+    document.getElementById('modeGlobal').classList.toggle('active', !isAppMode && isGlobal);
+    document.getElementById('modeApp').classList.toggle('active', isAppMode);
+    const appRulesChk = document.getElementById('appUseRulesChk');
+    if (appRulesChk) appRulesChk.checked = !isGlobal;
+
+    const hintEl = document.getElementById('modeHint');
+    if (hintEl) {
+      if (!isAppMode && !isGlobal) {
+        hintEl.innerText = '整机生效（含 Safari、原生 App 与所有软件），按「规则」页放通 AI/外网，国内直连。';
+      } else if (!isAppMode && isGlobal) {
+        hintEl.innerText = '整机生效，除局域网外全部公网流量 100% 走当前默认节点（规则页已自动隐藏）。';
+      } else {
+        hintEl.innerText = isGlobal
+          ? '不改系统代理（与 Clash 零冲突），仅下方「注入启动」的指定应用 100% 走默认节点。'
+          : '不改系统代理（与 Clash 零冲突），仅下方「注入启动」的指定应用按「规则」页分流。';
+      }
+    }
 
     // Hide Rules navigation item in Global mode; auto-return to Home if currently viewing Rules
     const navRules = document.getElementById('nav-rules');
