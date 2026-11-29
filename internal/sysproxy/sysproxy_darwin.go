@@ -51,18 +51,28 @@ func Enable(httpPort, socksPort int) error {
 
 	services := activeNetworkServices()
 	hp := strconv.Itoa(httpPort)
-	sp := strconv.Itoa(socksPort)
 
+	var firstErr error
 	for _, svc := range services {
-		_ = exec.Command("networksetup", "-setwebproxy", svc, "127.0.0.1", hp).Run()
-		_ = exec.Command("networksetup", "-setsecurewebproxy", svc, "127.0.0.1", hp).Run()
-		_ = exec.Command("networksetup", "-setsocksfirewallproxy", svc, "127.0.0.1", sp).Run()
+		// Disable PAC and SOCKS5 system proxy so macOS/Safari/CFNetwork always use
+		// HTTP/HTTPS CONNECT proxy (which passes hostnames instead of locally-poisoned DNS IPs).
+		_ = exec.Command("networksetup", "-setautoproxystate", svc, "off").Run()
+		_ = exec.Command("networksetup", "-setsocksfirewallproxystate", svc, "off").Run()
+
+		if err := exec.Command("networksetup", "-setwebproxy", svc, "127.0.0.1", hp).Run(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+		_ = exec.Command("networksetup", "-setwebproxystate", svc, "on").Run()
+		if err := exec.Command("networksetup", "-setsecurewebproxy", svc, "127.0.0.1", hp).Run(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+		_ = exec.Command("networksetup", "-setsecurewebproxystate", svc, "on").Run()
 		_ = exec.Command("networksetup", "-setproxybypassdomains", svc,
 			"localhost", "127.0.0.1", "*.local", "169.254/16", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
 		).Run()
 	}
 	enabledServices = services
-	return nil
+	return firstErr
 }
 
 func Disable() error {

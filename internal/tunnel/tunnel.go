@@ -167,8 +167,11 @@ func (m *Manager) UpdateConfig(cfg config.Config) {
 	}
 
 	if running && wantSysProxy && !wasSysProxy {
-		_ = sysproxy.Enable(hp, sp)
-		m.log("info", "已开启系统代理 (HTTP:%d / SOCKS5:%d)", hp, sp)
+		if err := sysproxy.Enable(hp, sp); err != nil {
+			m.log("error", "开启系统代理失败: %v", err)
+		} else {
+			m.log("info", "已开启系统代理 (HTTP/HTTPS:127.0.0.1:%d)", hp)
+		}
 	} else if (!running || !wantSysProxy) && wasSysProxy {
 		_ = sysproxy.Disable()
 		m.log("info", "已关闭系统代理")

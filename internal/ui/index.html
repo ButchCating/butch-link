@@ -453,7 +453,7 @@
           <div class="ctrl-group" style="justify-content:space-between;width:100%;flex-wrap:wrap;gap:8px;">
             <span class="ctrl-label">运行模式</span>
             <div class="seg-inline">
-              <div id="modeRule" class="seg-opt" onclick="selectUnifiedMode('rule')">智能分流</div>
+              <div id="modeRule" class="seg-opt" onclick="selectUnifiedMode('rule')">规则分流</div>
               <div id="modeGlobal" class="seg-opt" onclick="selectUnifiedMode('global')">全局代理</div>
               <div id="modeApp" class="seg-opt desktop-only" onclick="selectUnifiedMode('app')">仅指定应用</div>
             </div>
@@ -472,7 +472,7 @@
             <span class="metric-k">SOCKS5 代理</span>
             <span class="metric-v mono copy" id="socksAddr" onclick="copyText('socks5://' + this.innerText)">127.0.0.1:10808</span>
           </div>
-          <div class="metric">
+          <div class="metric" id="lastRuleMetric">
             <span class="metric-k">最近命中规则</span>
             <span class="metric-v" id="lastRuleStat">--</span>
           </div>
@@ -492,7 +492,7 @@
             <button class="btn-primary btn-sm" id="btnLaunchAll" onclick="launchAllTargetApps()" disabled>一键注入全部</button>
           </div>
         </div>
-        <div class="sub" style="margin-bottom:10px;">仅对下方「注入启动」的应用生效（适用于 Antigravity / Cursor / Chrome 等）；Safari 与原生 App 请使用「智能分流」或「全局代理」。</div>
+        <div class="sub" style="margin-bottom:10px;">仅对下方「注入启动」的应用生效（适用于 Antigravity / Cursor / Chrome 等）；Safari 与原生 App 请使用「规则分流」或「全局代理」。</div>
         <div class="row" style="margin-bottom:8px;">
           <select id="scanAppSelect" onchange="pickScannedApp(this)" style="flex:1;">
             <option value="">从本机已安装应用中快速选择...</option>
@@ -608,7 +608,7 @@
     <div class="sub">之后随时可在概览页一键切换</div>
     <div class="choice-grid">
       <div class="choice-card rec" onclick="selectUnifiedMode('rule', true)">
-        <div class="choice-title">智能分流 <span class="pill pill-green">推荐</span></div>
+        <div class="choice-title">规则分流 <span class="pill pill-green">推荐</span></div>
         <div class="choice-desc">整机生效（含 Safari、原生 App 与所有软件），按规则放通 AI/外网、国内直连，断开自动还原。</div>
       </div>
       <div class="choice-card" onclick="selectUnifiedMode('app', true)">
@@ -910,7 +910,44 @@ function renderApps() {
     </div>`).join('') || '<div class="sub" style="padding:6px 2px;">从上方下拉选择本机应用添加即可。</div>';
 }
 
-function renderAll() { renderServers(); renderPresets(); renderRules(); renderApps(); }
+function syncModeUI() {
+  if (!currentCfg) return;
+  const isAppMode = !currentCfg.set_system_proxy;
+  const isGlobal = currentCfg.routing_mode === 'global';
+  document.getElementById('modeRule').classList.toggle('active', !isAppMode && !isGlobal);
+  document.getElementById('modeGlobal').classList.toggle('active', !isAppMode && isGlobal);
+  document.getElementById('modeApp').classList.toggle('active', isAppMode);
+  const appRulesChk = document.getElementById('appUseRulesChk');
+  if (appRulesChk) appRulesChk.checked = !isGlobal;
+
+  const hintEl = document.getElementById('modeHint');
+  if (hintEl) {
+    if (!isAppMode && !isGlobal) {
+      hintEl.innerText = '整机生效（含 Safari、原生 App 与所有软件），按「规则」页放通 AI/外网，国内直连。';
+    } else if (!isAppMode && isGlobal) {
+      hintEl.innerText = '整机生效，除局域网外全部公网流量 100% 走当前默认节点（规则页已自动折叠）。';
+    } else {
+      hintEl.innerText = isGlobal
+        ? '不改系统代理（与 Clash 零冲突），仅下方「注入启动」的指定应用 100% 走默认节点。'
+        : '不改系统代理（与 Clash 零冲突），仅下方「注入启动」的指定应用按「规则」页分流。';
+    }
+  }
+
+  // Collapse Rules nav, overview matched-rule metric, and speed-test grid when in Global/non-rule mode
+  const navRules = document.getElementById('nav-rules');
+  if (navRules) navRules.style.display = isGlobal ? 'none' : 'flex';
+  const lastRuleMetric = document.getElementById('lastRuleMetric');
+  if (lastRuleMetric) lastRuleMetric.style.display = isGlobal ? 'none' : 'flex';
+  if (isGlobal) {
+    const epGrid = document.getElementById('epGrid');
+    if (epGrid) epGrid.style.display = 'none';
+    if (document.getElementById('pane-rules').classList.contains('active')) {
+      switchTab('home', document.getElementById('nav-home'));
+    }
+  }
+}
+
+function renderAll() { renderServers(); renderPresets(); renderRules(); renderApps(); syncModeUI(); }
 
 async function saveCfg(payload, msg) {
   const res = await fetch('/api/config', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
@@ -925,7 +962,7 @@ async function selectUnifiedMode(mode, fromOnboard) {
   let patch, msg;
   if (mode === 'rule') {
     patch = { set_system_proxy: true, routing_mode: 'rule', proxy_mode_chosen: true };
-    msg = '已切换为「智能分流」（整机按规则分流）';
+    msg = '已切换为「规则分流」（整机按规则分流）';
   } else if (mode === 'global') {
     patch = { set_system_proxy: true, routing_mode: 'global', proxy_mode_chosen: true };
     msg = '已切换为「全局代理」（整机全部走默认节点）';
@@ -938,7 +975,7 @@ async function selectUnifiedMode(mode, fromOnboard) {
 async function toggleAppUseRules(useRules) {
   if (!currentCfg) return;
   await saveCfg(Object.assign({}, currentCfg, { routing_mode: useRules ? 'rule' : 'global' }),
-    useRules ? '已为指定应用启用智能规则' : '指定应用已恢复全部走默认节点');
+    useRules ? '已为指定应用启用规则分流' : '指定应用已恢复全部走默认节点');
 }
 async function togglePreset(id) {
   const set = new Set(currentCfg.enabled_presets || []);
@@ -1171,33 +1208,7 @@ async function poll() {
     if (st.state === 'disconnected' || st.state === 'error') { btn.innerText = '连接链路'; btn.className = 'btn-primary btn-lg'; }
     else { btn.innerText = '断开链路'; btn.className = 'btn-danger btn-lg'; }
 
-    const isAppMode = !currentCfg.set_system_proxy;
-    const isGlobal = currentCfg.routing_mode === 'global';
-    document.getElementById('modeRule').classList.toggle('active', !isAppMode && !isGlobal);
-    document.getElementById('modeGlobal').classList.toggle('active', !isAppMode && isGlobal);
-    document.getElementById('modeApp').classList.toggle('active', isAppMode);
-    const appRulesChk = document.getElementById('appUseRulesChk');
-    if (appRulesChk) appRulesChk.checked = !isGlobal;
-
-    const hintEl = document.getElementById('modeHint');
-    if (hintEl) {
-      if (!isAppMode && !isGlobal) {
-        hintEl.innerText = '整机生效（含 Safari、原生 App 与所有软件），按「规则」页放通 AI/外网，国内直连。';
-      } else if (!isAppMode && isGlobal) {
-        hintEl.innerText = '整机生效，除局域网外全部公网流量 100% 走当前默认节点（规则页已自动隐藏）。';
-      } else {
-        hintEl.innerText = isGlobal
-          ? '不改系统代理（与 Clash 零冲突），仅下方「注入启动」的指定应用 100% 走默认节点。'
-          : '不改系统代理（与 Clash 零冲突），仅下方「注入启动」的指定应用按「规则」页分流。';
-      }
-    }
-
-    // Hide Rules navigation item in Global mode; auto-return to Home if currently viewing Rules
-    const navRules = document.getElementById('nav-rules');
-    navRules.style.display = isGlobal ? 'none' : 'flex';
-    if (isGlobal && document.getElementById('pane-rules').classList.contains('active')) {
-      switchTab('home', document.getElementById('nav-home'));
-    }
+    syncModeUI();
 
     document.getElementById('httpAddr').innerText = st.http_addr;
     document.getElementById('socksAddr').innerText = st.socks_addr;
