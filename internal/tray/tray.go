@@ -30,11 +30,12 @@ func Run(mgr *tunnel.Manager, cb Callbacks) {
 		systray.AddSeparator()
 		mOpen := systray.AddMenuItem("打开控制窗口", "打开 Butch Link 面板")
 		mToggle := systray.AddMenuItem("连接链路", "连接或断开当前节点")
-		mSysProxy := systray.AddMenuItemCheckbox("连接时设为系统代理", "自动将系统代理指向 Butch Link，断开时自动还原", mgr.GetConfig().SetSystemProxy)
 		systray.AddSeparator()
 
-		mRuleMode := systray.AddMenuItemCheckbox("智能分流模式", "仅命中规则的流量走链路", mgr.GetConfig().RoutingMode != "global")
-		mGlobalMode := systray.AddMenuItemCheckbox("全局隧道模式", "本地代理端口所有流量走链路", mgr.GetConfig().RoutingMode == "global")
+		initCfg := mgr.GetConfig()
+		mRuleMode := systray.AddMenuItemCheckbox("规则分流", "整机生效，按规则放通外网、国内直连", initCfg.SetSystemProxy && initCfg.RoutingMode != "global")
+		mGlobalMode := systray.AddMenuItemCheckbox("全局代理", "整机生效，全部公网流量走默认节点", initCfg.SetSystemProxy && initCfg.RoutingMode == "global")
+		mAppMode := systray.AddMenuItemCheckbox("仅指定应用", "不改系统代理，仅注入启动的应用走节点", !initCfg.SetSystemProxy)
 		systray.AddSeparator()
 
 		mQuit := systray.AddMenuItem("退出 Butch Link", "断开链路并退出")
@@ -42,20 +43,22 @@ func Run(mgr *tunnel.Manager, cb Callbacks) {
 		updateUI := func(st tunnel.State) {
 			cfg := mgr.GetConfig()
 			full := mgr.Status()
-			modeLabel := "智能分流"
-			if cfg.RoutingMode == "global" {
-				modeLabel = "全局"
+			modeLabel := "规则分流"
+			if !cfg.SetSystemProxy {
+				modeLabel = "仅指定应用"
+				mRuleMode.Uncheck()
+				mGlobalMode.Uncheck()
+				mAppMode.Check()
+			} else if cfg.RoutingMode == "global" {
+				modeLabel = "全局代理"
 				mRuleMode.Uncheck()
 				mGlobalMode.Check()
+				mAppMode.Uncheck()
 			} else {
+				modeLabel = "规则分流"
 				mRuleMode.Check()
 				mGlobalMode.Uncheck()
-			}
-
-			if cfg.SetSystemProxy {
-				mSysProxy.Check()
-			} else {
-				mSysProxy.Uncheck()
+				mAppMode.Uncheck()
 			}
 
 			activeName := full.ActiveName
@@ -64,11 +67,7 @@ func Run(mgr *tunnel.Manager, cb Callbacks) {
 			}
 			ruleLabel := full.LastRuleName
 			if ruleLabel == "" {
-				if cfg.RoutingMode == "global" {
-					ruleLabel = "全局模式"
-				} else {
-					ruleLabel = "等待流量命中"
-				}
+				ruleLabel = "等待流量命中"
 			}
 			latLabel := "--"
 			if full.ActiveLatencyMs > 0 {
@@ -83,9 +82,13 @@ func Run(mgr *tunnel.Manager, cb Callbacks) {
 				mRule.SetTitle("规则: " + ruleLabel)
 				mLatency.SetTitle("延迟: " + latLabel)
 				mNode.Show()
-				mRule.Show()
+				if cfg.RoutingMode == "global" {
+					mRule.Hide()
+				} else {
+					mRule.Show()
+				}
 				mLatency.Show()
-				systray.SetTooltip(fmt.Sprintf("Butch Link · 已连接 | 节点: %s | 规则: %s | 延迟: %s", activeName, ruleLabel, latLabel))
+				systray.SetTooltip(fmt.Sprintf("Butch Link · 已连接 (%s) | 节点: %s | 延迟: %s", modeLabel, activeName, latLabel))
 				mToggle.SetTitle("断开链路")
 			case tunnel.StateConnecting, tunnel.StateReconnecting:
 				systray.SetIcon(iconYellow)
@@ -135,21 +138,27 @@ func Run(mgr *tunnel.Manager, cb Callbacks) {
 					} else {
 						mgr.Stop()
 					}
-				case <-mSysProxy.ClickedCh:
-					cfg := mgr.GetConfig()
-					cfg.SetSystemProxy = !cfg.SetSystemProxy
-					_ = config.Save(cfg)
-					mgr.UpdateConfig(cfg)
-					updateUI(mgr.Status().State)
 				case <-mRuleMode.ClickedCh:
 					cfg := mgr.GetConfig()
+					cfg.SetSystemProxy = true
 					cfg.RoutingMode = "rule"
+					cfg.ProxyModeChosen = true
 					_ = config.Save(cfg)
 					mgr.UpdateConfig(cfg)
 					updateUI(mgr.Status().State)
 				case <-mGlobalMode.ClickedCh:
 					cfg := mgr.GetConfig()
+					cfg.SetSystemProxy = true
 					cfg.RoutingMode = "global"
+					cfg.ProxyModeChosen = true
+					_ = config.Save(cfg)
+					mgr.UpdateConfig(cfg)
+					updateUI(mgr.Status().State)
+				case <-mAppMode.ClickedCh:
+					cfg := mgr.GetConfig()
+					cfg.SetSystemProxy = false
+					cfg.RoutingMode = "global"
+					cfg.ProxyModeChosen = true
 					_ = config.Save(cfg)
 					mgr.UpdateConfig(cfg)
 					updateUI(mgr.Status().State)
