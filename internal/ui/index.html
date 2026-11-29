@@ -1304,7 +1304,17 @@ async function poll() {
     const map = { disconnected:'未连接', connecting:'连接中', connected:'已连接', reconnecting:'重连中', error:'异常' };
     document.getElementById('statusText').innerText = map[st.state] || st.state;
     document.getElementById('sideLat').innerText = (st.state === 'connected' && st.active_latency_ms > 0) ? (st.active_latency_ms + ' ms') : '--';
-    document.getElementById('sideRule').innerText = st.state === 'connected' ? (st.last_rule_name || st.active_server_name || '已就绪') : (st.active_server_name || '等待连接');
+    let sideSub = st.active_server_name || '等待连接';
+    if (st.state === 'connected') {
+      if (!currentCfg.set_system_proxy) {
+        sideSub = currentCfg.routing_mode === 'global' ? '仅指定应用' : (st.last_rule_name || '仅指定应用 · 规则');
+      } else if (currentCfg.routing_mode === 'global') {
+        sideSub = '全局代理';
+      } else {
+        sideSub = st.last_rule_name || st.active_server_name || '规则分流';
+      }
+    }
+    document.getElementById('sideRule').innerText = sideSub;
 
     const btn = document.getElementById('btnToggle');
     if (st.state === 'disconnected' || st.state === 'error') { btn.innerText = '连接链路'; btn.className = 'btn-primary btn-lg'; }

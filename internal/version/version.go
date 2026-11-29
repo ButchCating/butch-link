@@ -12,7 +12,7 @@ import (
 )
 
 // Current is the application semantic version (overridden at build time via -ldflags).
-var Current = "1.4.0"
+var Current = "1.4.1"
 
 const (
 	Repo        = "ButchCating/butch-link"
