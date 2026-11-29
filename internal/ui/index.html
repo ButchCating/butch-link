@@ -376,7 +376,7 @@
         <img src="/logo.png?v=5" alt="Butch Link" />
         <div>
           <div class="brand-name">Butch Link</div>
-          <div class="brand-ver">SSH Router</div>
+          <div class="brand-ver" id="brandVer">v1.4.0</div>
         </div>
       </div>
 
@@ -406,6 +406,13 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
             日志
           </span>
+        </div>
+        <div class="nav-item" id="nav-about" onclick="switchTab('about', this)">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            关于
+          </span>
+          <span class="dot connected" id="updateBadge" style="display:none;box-shadow:none;"></span>
         </div>
       </nav>
     </div>
@@ -596,6 +603,39 @@
       <div class="card">
         <div class="card-hd"><span>运行日志</span></div>
         <div class="logs" id="logsBox"></div>
+      </div>
+    </section>
+
+    <!-- Pane 5: About & Update Check -->
+    <section id="pane-about" class="pane">
+      <div class="page-hd">
+        <div>
+          <div class="page-title">关于 Butch Link</div>
+          <div class="page-sub">查看当前版本、检查更新与项目主页</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+          <img src="/logo.png?v=5" alt="Butch Link" style="width:46px;height:46px;object-fit:contain;filter:var(--logo-filter);" />
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:17px;font-weight:700;letter-spacing:-0.02em;">Butch Link</span>
+              <span class="pill pill-green mono" id="aboutVerPill">v1.4.0</span>
+              <span class="pill pill-muted mono" id="aboutPlatformPill">--</span>
+            </div>
+            <div class="sub" style="margin-top:4px;">纯标准 OpenSSH 协议 · 服务端零安装 · 跨平台轻量多节点规则路由工具</div>
+          </div>
+        </div>
+
+        <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <button id="btnCheckUpdate" class="btn-primary" onclick="checkForUpdate()">检查更新</button>
+          <a class="btn-ghost" href="https://butchcating.github.io/butch-link/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;padding:7px 13px;border-radius:8px;font-size:12.5px;">官方网站</a>
+          <a class="btn-ghost" href="https://github.com/ButchCating/butch-link" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;padding:7px 13px;border-radius:8px;font-size:12.5px;">GitHub 仓库</a>
+          <a class="btn-ghost" href="https://github.com/ButchCating/butch-link/releases" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;padding:7px 13px;border-radius:8px;font-size:12.5px;">历史版本 Releases</a>
+        </div>
+
+        <div id="updateResultBox" style="display:none;margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--input-bg);border:1px solid var(--border);font-size:12.5px;"></div>
       </div>
     </section>
   </main>
@@ -1200,11 +1240,60 @@ async function runCheck() {
 }
 async function quitApp() { if (confirm('断开链路并退出 Butch Link？')) await fetch('/api/quit', { method: 'POST' }); }
 
+async function checkForUpdate() {
+  const btn = document.getElementById('btnCheckUpdate');
+  const box = document.getElementById('updateResultBox');
+  btn.disabled = true;
+  btn.innerText = '检查中...';
+  box.style.display = 'block';
+  box.innerHTML = '<span class="sub">正在查询 GitHub Releases 最新版本...</span>';
+  try {
+    const res = await fetch('/api/update/check');
+    const d = await res.json();
+    if (!res.ok) {
+      box.innerHTML = `<div style="color:var(--red-text);margin-bottom:6px;">✕ ${(d.error || '检查更新失败').replace(/</g,'&lt;')}</div>
+        <a href="${d.release_url || 'https://github.com/ButchCating/butch-link/releases'}" target="_blank" rel="noopener" style="color:var(--blue-text);text-decoration:underline;">手动前往 Releases 查看</a>`;
+      return;
+    }
+    const badge = document.getElementById('updateBadge');
+    if (d.has_update) {
+      if (badge) badge.style.display = 'inline-block';
+      const dlLink = d.download_url || d.release_url;
+      const notes = (d.release_notes || '').slice(0, 420).replace(/</g, '&lt;').replace(/\n/g, '<br/>');
+      box.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <div><strong style="color:var(--green-text);">发现新版本 v${d.latest_version}</strong> <span class="sub mono">（当前 v${d.current_version}）</span></div>
+          <div class="btns">
+            <a class="btn-primary btn-sm" href="${dlLink}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;">下载新版本</a>
+            <a class="btn-ghost btn-sm" href="${d.release_url}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;">查看发布说明</a>
+          </div>
+        </div>
+        ${notes ? `<div class="sub" style="line-height:1.55;margin-top:6px;">${notes}</div>` : ''}`;
+    } else {
+      if (badge) badge.style.display = 'none';
+      box.innerHTML = `<span style="color:var(--green-text);font-weight:600;">✓ 当前已是最新版本</span> <span class="sub mono">（当前 v${d.current_version} / 线上最新 v${d.latest_version}）</span>`;
+    }
+  } catch (e) {
+    box.innerHTML = `<span style="color:var(--red-text);">✕ 网络异常，请稍后重试</span>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '检查更新';
+  }
+}
+
 async function poll() {
   try {
     const res = await fetch('/api/status');
     const data = await res.json();
     const st = data.status; currentCfg = data.config; allPresets = data.presets || []; currentState = st.state;
+    if (data.version) {
+      const bv = document.getElementById('brandVer');
+      if (bv) bv.innerText = 'v' + data.version;
+      const av = document.getElementById('aboutVerPill');
+      if (av) av.innerText = 'v' + data.version;
+    }
+    const ap = document.getElementById('aboutPlatformPill');
+    if (ap && data.os) ap.innerText = data.os + ' / ' + (data.arch || '');
     if (data.mobile) {
       document.body.classList.add('is-mobile');
       const hs = document.getElementById('homeSub');

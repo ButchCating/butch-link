@@ -5,6 +5,7 @@ import (
 
 	"antigravity-link/internal/config"
 	"antigravity-link/internal/tunnel"
+	"antigravity-link/internal/version"
 	"fyne.io/systray"
 )
 
@@ -16,9 +17,9 @@ type Callbacks struct {
 func Run(mgr *tunnel.Manager, cb Callbacks) {
 	systray.Run(func() {
 		systray.SetIcon(iconGray)
-		systray.SetTooltip("Butch Link · 通用 SSH 分流工具")
+		systray.SetTooltip("Butch Link v" + version.Current + " · 通用 SSH 分流工具")
 
-		mStatus := systray.AddMenuItem("状态: ○ 未连接", "当前链路状态")
+		mStatus := systray.AddMenuItem("Butch Link v"+version.Current+" · ○ 未连接", "当前链路状态")
 		mStatus.Disable()
 		mNode := systray.AddMenuItem("节点: --", "当前默认节点")
 		mNode.Disable()

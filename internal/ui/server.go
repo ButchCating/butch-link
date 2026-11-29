@@ -16,6 +16,7 @@ import (
 	"antigravity-link/internal/rules"
 	"antigravity-link/internal/sysproxy"
 	"antigravity-link/internal/tunnel"
+	"antigravity-link/internal/version"
 )
 
 //go:embed index.html
@@ -65,6 +66,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/export", s.handleExport)
 	mux.HandleFunc("/api/import", s.handleImport)
 	mux.HandleFunc("/api/check", s.handleCheck)
+	mux.HandleFunc("/api/update/check", s.handleCheckUpdate)
 	mux.HandleFunc("/api/sysproxy/clean", s.handleCleanProxyCache)
 	mux.HandleFunc("/api/show", s.handleShow)
 	mux.HandleFunc("/api/quit", s.handleQuit)
@@ -124,7 +126,26 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"os":         runtime.GOOS,
 		"arch":       runtime.GOARCH,
 		"mobile":     runtime.GOOS == "android" || runtime.GOOS == "ios",
+		"version":    version.Current,
 	})
+}
+
+func (s *Server) handleCheckUpdate(w http.ResponseWriter, r *http.Request) {
+	proxyAddr := ""
+	st := s.mgr.Status()
+	if st.State == tunnel.StateConnected && st.HTTPAddr != "" {
+		proxyAddr = "http://" + st.HTTPAddr
+	}
+	info, err := version.CheckLatest(proxyAddr)
+	if err != nil {
+		writeJSON(w, http.StatusBadGateway, map[string]any{
+			"error":           err.Error(),
+			"current_version": version.Current,
+			"release_url":     version.ReleasesURL,
+		})
+		return
+	}
+	writeJSON(w, http.StatusOK, info)
 }
 
 func (s *Server) handlePingServers(w http.ResponseWriter, r *http.Request) {
