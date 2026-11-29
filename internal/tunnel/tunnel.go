@@ -527,7 +527,7 @@ func (m *Manager) maintainSSH(ctx context.Context) {
 		m.lastError = ""
 		m.connectedAt = time.Now()
 		m.activeLatencyMs = lat
-		shouldAutoLaunch := !m.autoLaunchedOnce && !m.cfg.SetSystemProxy
+		shouldAutoLaunch := !m.autoLaunchedOnce
 		if shouldAutoLaunch {
 			m.autoLaunchedOnce = true
 		}

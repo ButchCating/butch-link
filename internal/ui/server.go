@@ -145,10 +145,6 @@ func (s *Server) handleAddApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cfg := s.mgr.GetConfig()
-	if cfg.SetSystemProxy {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "当前已开启系统代理，无法配置指定应用注入；请先关闭系统代理"})
-		return
-	}
 	var req struct {
 		Name       string `json:"name"`
 		Path       string `json:"path"`
@@ -210,10 +206,6 @@ func (s *Server) handleToggleAppAuto(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cfg := s.mgr.GetConfig()
-	if cfg.SetSystemProxy {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "当前已开启系统代理，指定应用注入已禁用"})
-		return
-	}
 	var req struct {
 		ID string `json:"id"`
 	}
@@ -238,10 +230,6 @@ func (s *Server) handleLaunchApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cfg := s.mgr.GetConfig()
-	if cfg.SetSystemProxy {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "当前已开启系统代理，无法使用指定应用独立注入（请先关闭系统代理）"})
-		return
-	}
 	st := s.mgr.Status()
 	if st.State != tunnel.StateConnected {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请先点击「连接链路」，再注入启动指定应用"})
@@ -273,10 +261,6 @@ func (s *Server) handleLaunchAllApps(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cfg := s.mgr.GetConfig()
-	if cfg.SetSystemProxy {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "当前已开启系统代理，无法使用指定应用独立注入（请先关闭系统代理）"})
-		return
-	}
 	st := s.mgr.Status()
 	if st.State != tunnel.StateConnected {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请先点击「连接链路」，再注入启动应用"})

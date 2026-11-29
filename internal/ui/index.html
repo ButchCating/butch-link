@@ -481,18 +481,18 @@
         <div id="epGrid" class="ep-grid" style="display:none;"></div>
       </div>
 
-      <!-- Conditional App Injection Card -->
-      <div class="card" id="appInjectCard" style="display:none;">
+      <!-- App Proxy Launch / Injection Card (available in all desktop modes) -->
+      <div class="card desktop-only" id="appInjectCard">
         <div class="card-hd">
-          <span>仅指定应用（不改系统代理，与 Clash 零冲突）</span>
+          <span id="appCardTitle">应用带代理启动（适配 Antigravity / Cursor 等开发工具）</span>
           <div class="btns" style="align-items:center;">
-            <label style="font-size:11.5px;color:var(--text-2);display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin-right:4px;">
+            <label id="appRulesWrap" style="font-size:11.5px;color:var(--text-2);display:none;align-items:center;gap:5px;cursor:pointer;margin-right:4px;">
               <input type="checkbox" id="appUseRulesChk" onchange="toggleAppUseRules(this.checked)" /> 应用内启用规则
             </label>
             <button class="btn-primary btn-sm" id="btnLaunchAll" onclick="launchAllTargetApps()" disabled>一键注入全部</button>
           </div>
         </div>
-        <div class="sub" style="margin-bottom:10px;">仅对下方「注入启动」的应用生效（适用于 Antigravity / Cursor / Chrome 等）；Safari 与原生 App 请使用「规则分流」或「全局代理」。</div>
+        <div class="sub" id="appCardSub" style="margin-bottom:10px;">部分工具（如 Antigravity 后台进程）不读系统代理，点下方「注入启动」即可与 Safari / 原生 App 同时生效。</div>
         <div class="row" style="margin-bottom:8px;">
           <select id="scanAppSelect" onchange="pickScannedApp(this)" style="flex:1;">
             <option value="">从本机已安装应用中快速选择...</option>
@@ -891,9 +891,22 @@ function renderRules() {
 
 function renderApps() {
   if (!currentCfg) return;
-  const showApps = !currentCfg.set_system_proxy;
-  document.getElementById('appInjectCard').style.display = showApps ? 'block' : 'none';
-  if (!showApps) return;
+  const isAppOnly = !currentCfg.set_system_proxy;
+  const titleEl = document.getElementById('appCardTitle');
+  const subEl = document.getElementById('appCardSub');
+  const rulesWrap = document.getElementById('appRulesWrap');
+  if (titleEl) {
+    titleEl.innerText = isAppOnly
+      ? '仅指定应用（不改系统代理，与 Clash 零冲突）'
+      : '应用带代理启动（适配 Antigravity / Cursor 等开发工具）';
+  }
+  if (subEl) {
+    subEl.innerText = isAppOnly
+      ? '不改系统代理，仅对下方「注入启动」的应用生效；Safari 与原生 App 请使用「规则分流」或「全局代理」。'
+      : '系统代理已开启；若部分工具（如 Antigravity 后台进程）不读系统代理，点下方「注入启动」即可同时生效。';
+  }
+  if (rulesWrap) rulesWrap.style.display = isAppOnly ? 'inline-flex' : 'none';
+
   const list = currentCfg.target_apps || [];
   const canLaunch = currentState === 'connected';
   document.getElementById('btnLaunchAll').disabled = !canLaunch || !list.length;
