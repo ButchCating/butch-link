@@ -130,6 +130,10 @@ CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o butch-link .
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-s -w -H windowsgui" -o ButchLink.exe .
 ```
 
+## 🤝 社区致谢
+
+本项目认可并支持 [LINUX DO 社区](https://linux.do/) 的开源分享精神，感谢社区为开发者提供真诚、友善的技术交流平台。
+
 ## ⚠️ 免责声明
 
 本项目基于标准 SSH 协议构建，仅用于合法的服务器运维、远程开发与个人开发接口调试，不提供任何服务器节点。请使用者严格遵守所在国家/地区的法律法规以及所使用云服务商的服务条款。
