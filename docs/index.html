@@ -237,6 +237,32 @@
     color: var(--text-2); max-width: 760px; margin: 0 auto;
   }
 
+  /* Illustrated Usage Guide */
+  .guide-stack { display: flex; flex-direction: column; gap: 28px; max-width: 900px; margin: 0 auto; }
+  .guide-card {
+    background: var(--surface); border-radius: 16px; padding: 24px;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .guide-card-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .guide-card h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+  .guide-card p, .guide-card li { font-size: 13.5px; color: var(--text-2); line-height: 1.7; }
+  .guide-card ul { padding-left: 18px; margin: 8px 0 14px; }
+  .guide-imgs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+  .guide-imgs.single { grid-template-columns: 1fr; max-width: 740px; margin: 14px auto 0; }
+  @media (max-width: 700px) { .guide-imgs { grid-template-columns: 1fr; } }
+  .guide-img-box {
+    display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+    background: var(--bg); transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .guide-img-box:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .guide-img-box img { width: 100%; height: auto; display: block; }
+  .guide-cap { font-size: 12px; color: var(--muted); text-align: center; padding: 7px 10px; border-top: 1px solid var(--border); }
+  .guide-tip {
+    margin-top: 14px; padding: 12px 15px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 13px; color: var(--text-2); line-height: 1.65;
+  }
+
   footer {
     border-top: 1px solid var(--border); padding: 36px 0 48px;
     font-size: 12.5px; color: var(--muted); text-align: center;
@@ -253,6 +279,7 @@
     </a>
     <div class="nav-links">
       <a href="#video">视频演示</a>
+      <a href="#guide">图文指南</a>
       <a href="#features">核心特性</a>
       <a href="#architecture">工作原理</a>
       <a href="#quickstart">快速开始</a>
@@ -376,6 +403,71 @@
       <button class="chap-btn" onclick="seekVideo(257)"><span class="t mono">04:17</span>实时日志与托盘常驻</button>
       <button class="chap-btn" onclick="seekVideo(291)"><span class="t mono">04:51</span>深浅色与加密迁移</button>
       <button class="chap-btn" onclick="seekVideo(321)"><span class="t mono">05:21</span>更多细节与开源地址</button>
+    </div>
+  </section>
+
+  <section id="guide" class="sec">
+    <div class="sec-hd">
+      <h2>图文使用指南</h2>
+      <p>配合实机界面截图，快速掌握节点一键部署、规则分流与多 VPN / Clash 共存应用注入。</p>
+    </div>
+    <div class="guide-stack">
+      <div class="guide-card">
+        <div class="guide-card-hd">
+          <span class="pill pill-green mono">STEP 1</span>
+          <h3>节点管理与一键密钥部署</h3>
+        </div>
+        <p>进入左侧「节点」页点击右上角「+ 添加节点」，接入你已有的公网 SSH 服务器。一键部署会在本机生成统一 Ed25519 密钥对，仅登录一次写入远端公钥实现免密访问；<strong>私钥只留存本地、绝不保存密码、不在服务器安装任何软件</strong>。</p>
+        <div class="guide-imgs">
+          <a class="guide-img-box" href="images/nodes-add.png" target="_blank" rel="noopener">
+            <img src="images/nodes-add.png" alt="节点管理 - 添加节点入口" loading="lazy" />
+            <div class="guide-cap">节点管理：点击右上角「+ 添加节点」</div>
+          </a>
+          <a class="guide-img-box" href="images/node-deploy.png" target="_blank" rel="noopener">
+            <img src="images/node-deploy.png" alt="添加节点 - 一键部署与手动复制命令" loading="lazy" />
+            <div class="guide-cap">支持一键部署、手动复制命令、已部署直加</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="guide-card">
+        <div class="guide-card-hd">
+          <span class="pill pill-blue mono">STEP 2</span>
+          <h3>规则分流 &amp; 全局代理（接管系统代理）</h3>
+        </div>
+        <ul>
+          <li><strong>规则分流（推荐）</strong>：接管整机系统代理，按自定义规则做域名分流，支持 <code>*.example.com</code> 泛解析与指定服务器节点，未命中流量本机直连；同时保留下方「注入启动」能力，解决 Antigravity 后台进程不读系统代理的问题。</li>
+          <li><strong>全局代理</strong>：接管整机系统代理，除局域网外全部公网流量 100% 走当前默认节点（左侧「规则」页自动隐藏）。</li>
+        </ul>
+        <div class="guide-imgs">
+          <a class="guide-img-box" href="images/overview-rule.png" target="_blank" rel="noopener">
+            <img src="images/overview-rule.png" alt="概览 - 规则分流模式" loading="lazy" />
+            <div class="guide-cap">概览页：三选一运行模式 + HTTP/SOCKS5 本地端口</div>
+          </a>
+          <a class="guide-img-box" href="images/rules.png" target="_blank" rel="noopener">
+            <img src="images/rules.png" alt="分流规则配置页" loading="lazy" />
+            <div class="guide-cap">规则页：内置 AI 常用预设 + 泛解析自定义规则</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="guide-card">
+        <div class="guide-card-hd">
+          <span class="pill pill-amber mono">STEP 3</span>
+          <h3>仅指定应用（不改系统代理，与 Clash / 多内网 VPN 零冲突）</h3>
+        </div>
+        <p>如果你电脑上同时跑多个内网 VPN 或 Clash，直接切到「仅指定应用」：<strong>完全不修改全局系统代理</strong>，只有通过软件内「注入启动」拉起的应用才会注入 HTTP / SOCKS5 代理参数，与其他代理工具和平共存。</p>
+        <div class="guide-imgs single">
+          <a class="guide-img-box" href="images/overview-app.png" target="_blank" rel="noopener">
+            <img src="images/overview-app.png" alt="概览 - 仅指定应用模式" loading="lazy" />
+            <div class="guide-cap">仅指定应用：不改系统代理，按需单独或批量注入启动</div>
+          </a>
+        </div>
+        <div class="guide-tip">
+          <strong>使用提示（Antigravity / Codex Agent）</strong>：首次登录需要跳转浏览器做网页验证，建议先切到「规则分流」完成登录，再切回「仅指定应用」日常使用（也可把 Chrome 一并加入注入启动）。<br/>
+          <strong>已知局限与平台说明</strong>：macOS Safari、原生 Gemini.app 等苹果原生 <code>CFNetwork</code> 应用不读取环境变量，请使用「规则分流」或「全局代理」。Windows 下如遇添加节点弹窗未自动关闭或首次连接失败，重启一次软件即可恢复。
+        </div>
+      </div>
     </div>
   </section>
 
